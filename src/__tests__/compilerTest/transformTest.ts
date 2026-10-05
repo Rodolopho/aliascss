@@ -27,5 +27,8 @@ import transform from '../../compilers/transform'
     test('transform compiler cssVar',()=>{
         expect(transform('-r--rotate-sm__s--scale-md')).toEqual('rotate(var(--rotate-sm)) scale(var(--scale-md))')
     })
+    test('transform compiler cssVar',()=>{
+        expect(transform('-translate3d(0px,0px,0px)')).toEqual('translate3d(0px,0px,0px)')
+    })
  })
 

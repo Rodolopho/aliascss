@@ -9,6 +9,7 @@ import postcssDiscardDuplicates from 'postcss-discard-duplicates';
 import cssnano from 'cssnano';
 import chokidar from 'chokidar';
 import sortMediaQueries from 'postcss-sort-media-queries';
+import {splitByCommaOutsideParens} from '../utils/helper.js';
 
 const init:{[key:string]:any}={
     classList:[], // hold className for MasterCSS to avoid repeating
@@ -173,7 +174,8 @@ export function keyframesStatement(name:string,timeLine:string,statementMaker:{[
           try {
             const[at,pNv]=each.replace(/\]\[/,']-[').replace("-","=").split("=");
 
-            kfStatement+=` ${at.replace('@','').replace(/:/g,',').replace(/,/g,"%,").replace(/[\[|\]]/g,'')}% {${returnPnV(pNv.replace(/^\[|\]$/g,'').split(','))}}`    
+            // kfStatement+=` ${at.replace('@','').replace(/:/g,',').replace(/,/g,"%,").replace(/[\[|\]]/g,'')}% {${returnPnV(pNv.replace(/^\[|\]$/g,'').split(','))}}`    
+            kfStatement+=` ${at.replace('@','').replace(/:/g,',').replace(/,/g,"%,").replace(/[\[|\]]/g,'')}% {${returnPnV(splitByCommaOutsideParens(pNv.replace(/^\[|\]$/g,'')))}}`    
           } catch (error) {
             console.error('Not a valid entry for AliasCSS keyframes processor : '+each, error)
           }

@@ -1,5 +1,6 @@
 import { compiler as statementMaker} from './returnStatement.js';
 import config from './config.js';
+import { splitByCommaOutsideParens} from './utils/helper.js';
 // import mapRawAttributeNames from './utils/browser-helper.js';
 export default statementMaker;
 type ClassPrinter = { [key: string]: any };
@@ -100,7 +101,8 @@ export let classPrinter: ClassPrinter = {
               split.forEach((each:string) => {
                 try {
                   const[at,pNv]=each.replace(/\]\[/,']-[').replace("-","=").split("=");
-                  const result=returnPnV(pNv.replace(/^\[|\]$/g,'').split(','));
+                 // const result=returnPnV(pNv.replace(/^\[|\]$/g,'').split(','));
+                  const result=returnPnV(splitByCommaOutsideParens(pNv.replace(/^\[|\]$/g,'')));
                   kfStatement+=` ${at.replace('@','').replace(/:/g,',').replace(/,/g,"%,").replace(/[\[|\]]/g,'')}% {${result?result:''}}`
                 } catch (error) {
                   console.log('invalid Entry for AliasCSS keyframes processor : '+each,error);

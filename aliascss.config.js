@@ -3,9 +3,9 @@ import { compilers } from './custom-compilers.js';
 import prebuild from './lib/prebuild.js';
 const config={
     // input:['ui-dev/**/*.html','experiments/**/*.html'],
-    input:['ui-dev/**/css-nono-test.html'],
+    input:['demo/**/*.html'],
     output:{
-        location:'demo/css/css/style/acss.css',
+        location:'demo/acss.css',
         "--file":true
     },
     '--module':true,

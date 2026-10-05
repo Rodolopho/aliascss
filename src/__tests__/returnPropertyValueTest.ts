@@ -81,6 +81,9 @@ describe('Return property and value test',()=>{
     test('getProperty and Value   value as function with css-var  ',()=>{
         expect(getPropertyAndValue('bg-rgba(127,86,--b,0.45)',compilerObj,staticClassNames,{},extractProperty,true)?.toString()).toBe(['background','rgba(127,86,var(--b),0.45)'].toString())
     })
+    test('getProperty and Value   value as function transform  ',()=>{
+        expect(getPropertyAndValue('tf-translate3d(0px,0px,0px)',compilerObj,staticClassNames,{},extractProperty,true)?.toString()).toBe(['transform','translate3d(0px,0px,0px)'].toString())
+    })
     // test('getProperty and Value  css-var Test return array when true is passed',()=>{
     //     expect(getPropertyAndValue('ring--red',compilerObj,staticClassNames,{},extractProperty,true)?.toString()).toBe(['background-color','var(--red)'].toString())
     // })

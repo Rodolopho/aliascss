@@ -114,6 +114,10 @@ describe("Test Return statement",()=>{
     test("Return statement lightDark className",()=>{
          expect(statement.make('Theme(color,red,blue)',undefined,true)).toBe('color:light-dark(red,blue)');
     })
+
+     test("Return statement transform as function",()=>{
+         expect(statement.make('tf-translate3d(0px,0px,0px)',undefined,true)).toBe('transform:translate3d(0px,0px,0px)');
+    })
 //     ----New 
     
 })
