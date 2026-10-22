@@ -66,6 +66,168 @@ export const compiler:{
                 return this.cssProps[className].statement;
             }
         }
+        // Budle atomice class name in new 
+        const NAME = '[a-zA-Z_][\\w-]*(?:\\/[a-zA-Z_][\\w-]*)*';
+
+            const AS_EXPORT = new RegExp(
+            `--as-(?<names>${NAME}|\\[${NAME}(?:,${NAME})*\\])$`
+            );
+        if(AS_EXPORT.test(className)){
+            const asMatch=className.match(AS_EXPORT)??[null,null];
+            if(asMatch[0] && asMatch[1]){
+                return this.group(className.replace(asMatch[0],''),asMatch[1]);
+            }
+                
+            }
+
+        
+        let unPrefixedClassName=className;
+        // check for [group-acss,]
+        const matchGroupCSS=className.match(/\[([^[]*)\]$/);
+        if(matchGroupCSS){
+            
+            const asString=splitByCommaOutsideParens(matchGroupCSS[1])
+            // .split(',')
+            .map(e=>(className.replace(matchGroupCSS[0],'')+"-").replace(/--$/,'-')+e.replace(/^--/,'-'))
+            .join(' ');
+            return this.group(asString,as?as:className);
+        }
+        //
+        let beforeClassNameSelector='';
+        if(this.prefix && !className.match(new RegExp('^'+this.prefix+"[-]"))){
+            return null;
+            
+        }else if(this.prefix){
+            unPrefixedClassName=className.replace(new RegExp('^'+this.prefix+"[-]"),'');
+        } 
+
+        if(!this.mediaTest) this.mediaTest=createRegexForMedia(this.mediaSelector);
+
+        // 1. check and extract Media prefix and return className with prefix treatment,
+        let [ extractedMedia,workingClassName]:[string[],string]=extractMediaPrefix(unPrefixedClassName,this.mediaSelector,this.mediaTest);
+        const mediaEX=extractedMedia;
+        // lint escape for const
+         extractedMedia=extractedMedia
+
+        // 2. search for '&' which tells us to use selector before or after className
+        if(workingClassName.match(/[&]/)){
+           const[before,after]=workingClassName.split('&');
+           beforeClassNameSelector=extractPrefix(before+"-display-none")[0]+" ";
+           if(!beforeClassNameSelector.trim()){
+                console.error('Not a valid AliasCSS className:'+className,'Make sure to provide valid css aliascss selector before "&" identifier');
+                return null;
+           }else{
+            beforeClassNameSelector=beforeClassNameSelector.replace(/^([\s]?[+~>])(.*)/,"$2$1 ");
+           }
+           workingClassName=workingClassName.replace(before,'').replace('&','');
+           
+           
+        }
+
+        let [elementAndPseudo, important]=['','']
+        // workingClassName=workingClassName.replace(/[_][\.]([a-zA-Z])/g,(s,e)=>"_"+'ACSS').replace(/[.]/g,"d").replace(/[%]/g,'p')
+
+        // 3.  Process --important flag
+        if(/(-i|--important)$/.test(className)){
+            important=' !important';
+            workingClassName=workingClassName.replace(/(-i|--important)$/,'');
+        }
+        // 4.  process Pseudo State
+        const prefixPseudoElementAttribute=extractPrefix(workingClassName);
+        workingClassName=prefixPseudoElementAttribute[1];
+        elementAndPseudo=prefixPseudoElementAttribute[0];
+        // ---------------------------------------------------------------------
+        
+        const pnv=workingClassName.replace(/^-([a-zA-Z])/,'$1');
+        
+        let result :any ='';
+        // x-class
+        
+        //  if(/^(x-width|x-height)/.test(pnv)){
+        //     const extract=getPropertyAndValue(pnv.replace('x-',''), this.cssProps, this.staticClassNames, this.custom,extractProperty);
+        //     if(typeof extract === 'string'){
+        //         const [p,v]=extract.split(':');
+        //         if(p && v){
+        //             result=`${p}:calc(${v} + var(--x-${p}-grow,0px) - var(--x-${p}-shrink,0px));`
+        //         }
+        //     }
+         
+        // }else 
+        if(this.cache.propertyAndValue.hasOwnProperty(pnv)){
+            result=this.cache.propertyAndValue[pnv];
+        }else{
+            try {
+                result=getPropertyAndValue(pnv, this.cssProps, this.staticClassNames, this.custom,extractProperty);
+            } catch (error) {
+               console.log(error) 
+            }
+            
+        }
+        // if(result){
+        //     className=className.replace(/([$.&%=\]\[@~:*#+\(\)\/^])/g,'\\$1');
+        //     if(bool===true) return result;
+        //     this.cache.propertyAndValue[pnv]=result;
+        //     if(media){
+        //         return `${media}{${
+        //                beforeClassNameSelector+'.'+(as?as:className)+ elementAndPseudo
+        //              }{${result}${important}}}`;
+        //     }else{
+        //         return `${beforeClassNameSelector}.${(as?as:className)}${elementAndPseudo}{${result}${important}}`;
+        //     }
+
+        // }else{
+        //     console.log(`Unable to process ${className} [media:${media},pseudoSelector:${elementAndPseudo},imp:${important}]`)
+        // }
+        // ------------PostCSSParse
+
+        if(result){
+            let stm='';
+            className=(as?as:className).replace(/([$.&%=\]\[@~,:*#+\(\)\/^/</>\\|])/g,'\\$1');
+            if(bool===true) return result;
+            this.cache.propertyAndValue[pnv]=result;
+            if(mediaEX.length){
+                let [bf,af]=['',''];
+                mediaEX.map((e)=>{
+                    const mediaQuery=e.split('::::')[0];
+                    const mediaPrefix=e.split('::::')[1].replace(/^@/,'');
+                    if(['xs','sm','md','lg','xl','xxl'].indexOf(mediaPrefix)!==-1){
+                         bf=bf+`@layer ${mediaPrefix}{ ${mediaQuery} {`;
+                        af=af+"}}";
+                    }else{
+                        bf=bf+mediaQuery+"{ ";
+                        af=af+"}";
+                    }
+                    
+                })
+                stm=`${bf}${
+                       beforeClassNameSelector+'.'+className+ elementAndPseudo
+                     }{${result}${important}}${af}`;
+            }else{
+                stm= `${beforeClassNameSelector}.${className}${elementAndPseudo}{${result}${important}}`;
+            }
+            try {
+                postcss.parse(stm);
+                return stm;
+            } catch (error) {
+                console.log('Not a Valid CSS Statement, PostCSS Parse:',stm);
+            }
+
+        }else{
+            console.log(`Unable to process ${className} [media:${mediaEX},pseudoSelector:${elementAndPseudo},imp:${important}]`)
+        }
+
+    },
+    makeNested(className:string,as?:string, bool?:boolean){
+        // --Group Statement  
+        if(this.cssProps.hasOwnProperty(className)){
+            if(this.cssProps[className].hasOwnProperty('type') && (this.cssProps[className].type==='statement') ){
+                return this.group(this.cssProps[className].statement,className);
+            }
+            if(this.cssProps[className].hasOwnProperty('type') && (this.cssProps[className].type==='raw') ){
+                return this.cssProps[className].statement;
+            }
+        } 
+        // inline-group
         if(/--as-[a-zA-Z0-9-_]+$/.test(className)){
             const asMatch=className.match(/--as-([a-zA-Z0-9-_]+)$/)??[null,null];
             if(asMatch[0] && asMatch[1]){
@@ -176,7 +338,7 @@ export const compiler:{
 
         if(result){
             let stm='';
-            className=(as?as:className).replace(/([$.&%=\]\[@~,:*#+\(\)\/^/</>])/g,'\\$1');
+            className=(as?as:className).replace(/([$.&%=\]\[@~,:*#+\(\)\/^/</>\\])/g,'\\$1');
             if(bool===true) return result;
             this.cache.propertyAndValue[pnv]=result;
             if(mediaEX.length){
@@ -226,6 +388,16 @@ export const compiler:{
         })
 
         return statement;
+    },
+    groupMulti(str:string, as:string){
+        
+        let statement='.'+as+'{\n';
+        [...str.trim().split(/\s+/)].forEach((e)=>{
+            const getEachClassNameCompiled=this.make(e,as,true);
+            if(getEachClassNameCompiled) statement += getEachClassNameCompiled + '; \n';
+        })
+
+        return statement+'}';
     },
     prebuild(a: string | { [key: string]: string }, b: string) {
         if (typeof a === 'object') {

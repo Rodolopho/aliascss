@@ -58,7 +58,7 @@ const cssCustomCompilers:{
 'InsetRA':{
     type:'group',
     compiler:(value,custom)=>{
-        const val=value.replace(/^\(/,'').replace(/\)$/,'').trim();
+        // const val=value.replace(/^\(/,'').replace(/\)$/,'').trim();
         const stm=`
     --lightness-1000: 67.0121%;
     --border-color: var(--gray-400,${color('grayRATheme400',custom)});
@@ -145,7 +145,7 @@ const cssCustomCompilers:{
     compiler:(value,custom)=>{
         const val=value.replace(/^\(/,'').replace(/\)$/,'').trim();
         const stm=`
-            ${val?'--accentColor:'+color(val,custom)+';':''}
+            ${val?('--accentColor:'+color(val,custom)+";"):''}
             --border-color: ${color('accentRA',custom)};
             --button-background: ${color('accentRATheme100',custom)};
             --button-gradient:${color('accentRATheme200',custom)};
@@ -175,7 +175,7 @@ const cssCustomCompilers:{
     -webkit-tap-highlight-color: transparent;
 
     @media (prefers-color-scheme: dark) {
-      --button-shadow: ${color('accentRATheme200',custom)};;
+      --button-shadow: ${color('accentRATheme200',custom)};
       --button-highlight: rgb(255 255 255 / 0.15);
       box-shadow:
         inset 0 var(--button-border-size) 0 var(--button-highlight), /* top specular highlight */
@@ -204,7 +204,7 @@ const cssCustomCompilers:{
 
       &:where([data-hovered], [data-pressed]) {
         --button-background: ${color('accentRATheme200',custom)};
-        --button-text: var(--${name}-1400);
+        --button-text: ${color('accentRATheme1400',custom)};
         box-shadow: 0 0 0 1px ${color('accentRATheme200',custom)};
       }
     }
@@ -506,7 +506,7 @@ const cssCustomCompilers:{
 'padding-x':{
     type:'group',
     compiler:(y)=>{
-        if(/^--[a-z]/.test(y)){
+        if(/^--[a-zA-Z]/.test(y)){
             return `padding-left:var(${y});padding-right:var(${y})`;
         }
         const value=y.split('-');
@@ -538,7 +538,7 @@ const cssCustomCompilers:{
 'px':{
     type:'group',
     compiler:(y)=>{
-        if(/^--[a-z]/.test(y)){
+        if(/^--[a-zA-Z]/.test(y)){
             return `padding-left:var(${y});padding-right:var(${y})`;
         }
         const value=y.split('-');
@@ -570,7 +570,7 @@ const cssCustomCompilers:{
 'padding-y':{
     type:'group',
     compiler:(y)=>{
-        if(/^--[a-z]/.test(y)){
+        if(/^--[a-zA-Z]/.test(y)){
             return `padding-top:var(${y});padding-bottom:var(${y})`;
         }
         const value=y.split('-');
@@ -585,23 +585,23 @@ const cssCustomCompilers:{
         },
     groups:{
         0:"padding-top:0;padding-bottom:0",
-        1:`padding-top:var(--space-1,${1/4}rem);padding-bottom:var(--space-1,var(--space-1,${1/4}rem))`,
-        2:`padding-top:var(--space-2,var(--space-2,${2/4}rem));padding-bottom:var(--space-2,var(--space-2,${2/4}rem))`,
-        3:`padding-top:var(--space-3,var(--space-3,${3/4}rem));padding-bottom:var(--space-3,var(--space-3,${3/4}rem))`,
-        4:`padding-top:var(--space-4,var(--space-4,${4/4}rem));padding-bottom:var(--space-4,var(--space-4,${4/4}rem))`,
-        5:`padding-top:var(--space-5,var(--space-5,${5/4}rem));padding-bottom:var(--space-5,var(--space-5,${5/4}rem))`,
-        6:`padding-top:var(--space-6,var(--space-6,${6/4}rem));padding-bottom:var(--space-6,var(--space-6,${6/4}rem))`,
-        7:`padding-top:var(--space-7,var(--space-7,${7/4}rem));padding-bottom:var(--space-7,var(--space-7,${7/4}rem))`,
-        8:`padding-top:var(--space-8,var(--space-8,${8/4}rem));padding-bottom:var(--space-8,var(--space-8,${8/4}rem))`,
-        9:`padding-top:var(--space-9,var(--space-9,${9/4}rem));padding-bottom:var(--space-9,${9/4}rem)`,
-        10:`padding-top:var(--space-10,var(--space-10,${10/4}rem));padding-bottom:var(--space-10,${10/4}rem)`,
+        1:`padding-top:var(--space-1,${1/4}rem);padding-bottom:var(--space-1,${1/4}rem)`,
+        2:`padding-top:var(--space-2,${2/4}rem);padding-bottom:var(--space-2,${2/4}rem)`,
+        3:`padding-top:var(--space-3,${3/4}rem);padding-bottom:var(--space-3,${3/4}rem)`,
+        4:`padding-top:var(--space-4,${4/4}rem);padding-bottom:var(--space-4,${4/4}rem)`,
+        5:`padding-top:var(--space-5,${5/4}rem);padding-bottom:var(--space-5,${5/4}rem)`,
+        6:`padding-top:var(--space-6,${6/4}rem);padding-bottom:var(--space-6,${6/4}rem)`,
+        7:`padding-top:var(--space-7,${7/4}rem);padding-bottom:var(--space-7,${7/4}rem)`,
+        8:`padding-top:var(--space-8,${8/4}rem);padding-bottom:var(--space-8,${8/4}rem)`,
+        9:`padding-top:var(--space-9,${9/4}rem);padding-bottom:var(--space-9,${9/4}rem)`,
+        10:`padding-top:var(--space-10,${10/4}rem);padding-bottom:var(--space-10,${10/4}rem)`,
      
     },
 },
 'py':{
     type:'group',
     compiler:(y)=>{
-        if(/^--[a-z]/.test(y)){
+        if(/^--[a-zA-Z]/.test(y)){
             return `padding-top:var(${y});padding-bottom:var(${y})`;
         }
         const value=y.split('-');
@@ -633,7 +633,7 @@ const cssCustomCompilers:{
 'margin-x':{
     type:'group',
     compiler:(y)=>{
-        if(/^--[a-z]/.test(y)){
+        if(/^--[a-zA-Z]/.test(y)){
             return `margin-left:var(${y});margin-right:var(${y})`;
         }
         const value=y.replace(/--/g,'-M').split('-');
@@ -674,7 +674,7 @@ const cssCustomCompilers:{
 'mx':{
     type:'group',
     compiler:(y)=>{
-        if(/^--[a-z]/.test(y)){
+        if(/^--[a-zA-Z]/.test(y)){
             return `margin-left:var(${y});margin-right:var(${y})`;
         }
         const value=y.replace(/--/g,'-M').split('-');
@@ -716,7 +716,7 @@ const cssCustomCompilers:{
 'margin-y':{
     type:'group',
     compiler:(y)=>{
-        if(/^--[a-z]/.test(y)){
+        if(/^--[a-zA-Z]/.test(y)){
             return `margin-top:var(${y});margin-bottom:var(${y})`;
         }
         const value=y.replace(/--/g,'-M').split('-');
@@ -757,7 +757,7 @@ const cssCustomCompilers:{
 'my':{
     type:'group',
     compiler:(y)=>{
-        if(/^--[a-z]/.test(y)){
+        if(/^--[a-zA-Z]/.test(y)){
             return `margin-top:var(${y});margin-bottom:var(${y})`;
         }
         const value=y.replace(/--/g,'-M').split('-');
@@ -801,14 +801,14 @@ const cssCustomCompilers:{
 'x-row':{
     type:'group',
     compiler:(value)=>{
-        return `--x-row-gap:${value.trim()?value.replace(/^-(\d)/,'$1'):'16px'};display:flex;flex-wrap:wrap;margin-left:calc(var(--x-row-gap,${value.replace(/^-(\d)/,'$1')}) * -0.5);margin-right:calc(var(--x-row-gap,${value.replace(/^-(\d)/,'$1')}) * 0.5);`;
+        return `--x-row-gap:${value.trim()?value.replace(/^-(\d)/,'$1'):'16px'};display:flex;flex-wrap:wrap;margin-left:calc(var(--x-row-gap,${value.replace(/^-(\d)/,'$1')}) * -0.5);margin-right:calc(var(--x-row-gap,${value.replace(/^-(\d)/,'$1')}) * -0.5);`;
     },
     groups:{
-        'xs':`--x-row-gap:4px;display:flex;flex-wrap:wrap;margin-left:calc(var(--x-row-gap,4px) * -0.5);margin-right:calc(var(--x-row-gap,16px) * 0.5);`,
-        'sm':`--x-row-gap:8px;display:flex;flex-wrap:wrap;margin-left:calc(var(--x-row-gap,8px) * -0.5);margin-right:calc(var(--x-row-gap,16px) * 0.5);`,
-        'md':`--x-row-gap:16px;display:flex;flex-wrap:wrap;margin-left:calc(var(--x-row-gap,16px) * -0.5);margin-right:calc(var(--x-row-gap,16px) * 0.5);`,
-        'lg':`--x-row-gap:24px;display:flex;flex-wrap:wrap;margin-left:calc(var(--x-row-gap,24px) * -0.5);margin-right:calc(var(--x-row-gap,16px) * 0.5);`,
-        'xl':`--x-row-gap:32px;display:flex;flex-wrap:wrap;margin-left:calc(var(--x-row-gap,32px) * -0.5);margin-right:calc(var(--x-row-gap,16px) * 0.5);`,
+        'xs':`--x-row-gap:4px;display:flex;flex-wrap:wrap;margin-left:calc(var(--x-row-gap,4px) * -0.5);margin-right:calc(var(--x-row-gap,4px) * -0.5);`,
+        'sm':`--x-row-gap:8px;display:flex;flex-wrap:wrap;margin-left:calc(var(--x-row-gap,8px) * -0.5);margin-right:calc(var(--x-row-gap,8px) * -0.5);`,
+        'md':`--x-row-gap:16px;display:flex;flex-wrap:wrap;margin-left:calc(var(--x-row-gap,16px) * -0.5);margin-right:calc(var(--x-row-gap,16px) * -0.5);`,
+        'lg':`--x-row-gap:24px;display:flex;flex-wrap:wrap;margin-left:calc(var(--x-row-gap,24px) * -0.5);margin-right:calc(var(--x-row-gap,24px) * -0.5);`,
+        'xl':`--x-row-gap:32px;display:flex;flex-wrap:wrap;margin-left:calc(var(--x-row-gap,32px) * -0.5);margin-right:calc(var(--x-row-gap,32px) * -0.5);`,
     },
 },
 
@@ -847,7 +847,7 @@ const cssCustomCompilers:{
        if(/^--[a-zA-Z]/.test(value)){
         v=cssVarWithDefault(value)||'';
        }else{
-        v=value.replace(/^-([-]?[\d])/g,'$1').replace(/([/d])p$/,'$1%');    
+        v=value.replace(/^-([-]?[\d])/g,'$1').replace(/([\d])p$/,'$1%');    
        }
         const val=`calc(${v} - var(--x-square-shrink, 0px) + var(--x-square-grow, 0px))`
         return `width:${val};height:${val};flex: 0 0 ${val}`
@@ -855,27 +855,27 @@ const cssCustomCompilers:{
     },
     groups:{
         '0':'width:0px;height:0px;flex: 0 0 0px',
-        '1':`width:var(--space-1,${1/4}rem;height:1px;flex: 0 0 var(--space-1,${1/4}rem`,
-        '2':`width:var(--space-2,${2/4}rem;height:1px;flex: 0 0 var(--space-2,${2/4}rem`,
-        '3':`width:var(--space-3,${3/4}rem;height:1px;flex: 0 0 var(--space-3,${3/4}rem`,
-        '4':`width:var(--space-4,${4/4}rem;height:1px;flex: 0 0 var(--space-4,${4/4}rem`,
-        '5':`width:var(--space-5,${5/4}rem;height:1px;flex: 0 0 var(--space-5,${5/4}rem`,
-        '6':`width:var(--space-6,${6/4}rem;height:1px;flex: 0 0 var(--space-6,${6/4}rem`,
-        '7':`width:var(--space-7,${7/4}rem;height:1px;flex: 0 0 var(--space-7,${7/4}rem`,
-        '8':`width:var(--space-8,${8/4}rem;height:1px;flex: 0 0 var(--space-8,${8/4}rem`,
-        '9':`width:var(--space-9,${9/4}rem;height:1px;flex: 0 0 var(--space-9,${9/4}rem`,
-        '10':`width:var(--space-10,${10/4}rem;height:1px;flex: 0 0 var(--space-10,${10/4}rem`,
-        '12':`width:var(--space-12,${12/4}rem;height:1px;flex: 0 0 var(--space-12,${12/4}rem`,
-        '16':`width:var(--space-16,${16/4}rem;height:1px;flex: 0 0 var(--space-16,${16/4}rem`,
-        '20':`width:var(--space-20,${20/4}rem;height:1px;flex: 0 0 var(--space-20,${20/4}rem`,
-        '32':`width:var(--space-32,${32/4}rem;height:1px;flex: 0 0 var(--space-32,${32/4}rem`,
+        '1':`width:var(--space-1,${1/4}rem);height:var(--space-1,${1/4}rem);flex: 0 0 var(--space-1,${1/4}rem)`,
+        '2':`width:var(--space-2,${2/4}rem);height:var(--space-2,${2/4}rem);flex: 0 0 var(--space-2,${2/4}rem)`,
+        '3':`width:var(--space-3,${3/4}rem);height:var(--space-3,${3/4}rem);flex: 0 0 var(--space-3,${3/4}rem)`,
+        '4':`width:var(--space-4,${4/4}rem);height:var(--space-4,${4/4}rem);flex: 0 0 var(--space-4,${4/4}rem)`,
+        '5':`width:var(--space-5,${5/4}rem);height:var(--space-5,${5/4}rem);flex: 0 0 var(--space-5,${5/4}rem)`,
+        '6':`width:var(--space-6,${6/4}rem);height:var(--space-6,${6/4}rem);flex: 0 0 var(--space-6,${6/4}rem)`,
+        '7':`width:var(--space-7,${7/4}rem);height:var(--space-7,${7/4}rem);flex: 0 0 var(--space-7,${7/4}rem)`,
+        '8':`width:var(--space-8,${8/4}rem);height:var(--space-8,${8/4}rem);flex: 0 0 var(--space-8,${8/4}rem)`,
+        '9':`width:var(--space-9,${9/4}rem);height:var(--space-9,${9/4}rem);flex: 0 0 var(--space-9,${9/4}rem)`,
+        '10':`width:var(--space-10,${10/4}rem);height:var(--space-10,${10/4}rem);flex: 0 0 var(--space-10,${10/4}rem)`,
+        '12':`width:var(--space-12,${12/4}rem);height:var(--space-12,${12/4}rem);flex: 0 0 var(--space-12,${12/4}rem)`,
+        '16':`width:var(--space-16,${16/4}rem);height:var(--space-16,${16/4}rem);flex: 0 0 var(--space-16,${16/4}rem)`,
+        '20':`width:var(--space-20,${20/4}rem);height:var(--space-20,${20/4}rem);flex: 0 0 var(--space-20,${20/4}rem)`,
+        '32':`width:var(--space-32,${32/4}rem);height:var(--space-32,${32/4}rem);flex: 0 0 var(--space-32,${32/4}rem)`,
         
         'xs':'width:4px;height:4px;flex: 0 0 4px',
         'sm':'width:8px;height:8px;flex: 0 0 8px',
         'md':'width:16px;height:16px;flex: 0 0 16px',
-        'lg':'width:24px;height:1px;flex: 0 0 24px',
-        'xl':'width:32px;height:1px;flex: 0 0 32px',
-        'xxl':'width:64px;height:1px;flex: 0 0 64px',
+        'lg':'width:24px;height:24px;flex: 0 0 24px',
+        'xl':'width:32px;height:32px;flex: 0 0 32px',
+        'xxl':'width:64px;height:64px;flex: 0 0 64px',
     }
 },
 
@@ -884,9 +884,9 @@ const cssCustomCompilers:{
     compiler:(value)=>{
         if(/^--[a-zA-Z]/.test(value)){
             if(value.includes(':')){
-            const val=value.slice(value.indexOf(':')).replace(':','');
-                const cssVar=value.replace(val,'').replace(':','');
-                return `width:calc(var(${cssVar},${val}) + var(--x-width-grow,0px) - var(--x-width-shrink,0px))`
+            const val=value.slice(value.indexOf(':'));// .replace(':','');
+                const cssVar=value.replace(val,''); // .replace(':','');
+                return `width:calc(var(${cssVar},${val.replace(':','')}) + var(--x-width-grow,0px) - var(--x-width-shrink,0px))`
             }
             return `width:calc(var(${value}) + var(--x-width-grow,0px) - var(--x-width-shrink,0px))`
             
@@ -899,9 +899,9 @@ const cssCustomCompilers:{
     compiler:(value)=>{
         if(/^--[a-zA-Z]/.test(value)){
             if(value.includes(':')){
-            const val=value.slice(value.indexOf(':')).replace(':','');
-                const cssVar=value.replace(val,'').replace(':','');
-                return `height:calc(var(${cssVar},${val}) + var(--x-height-grow,0px) - var(--x-height-shrink,0px))`
+            const val=value.slice(value.indexOf(':')); // .replace(':','');
+                const cssVar=value.replace(val,''); // .replace(':','');
+                return `height:calc(var(${cssVar},${val.replace(':','')}) + var(--x-height-grow,0px) - var(--x-height-shrink,0px))`
             }
             return `height:calc(var(${value}) + var(--x-height-grow,0px) - var(--x-height-shrink,0px))`
             

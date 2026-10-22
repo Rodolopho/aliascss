@@ -69,8 +69,11 @@ export  default function getPropertyAndValue(
                             
                             const val=value.replace(/(?<!var\()(--[\w-]+)/g,'var($1)')
                             .replace(/^[(]/,'').replace(/[)]$/,'')
-                            .replace(/,/g,' ');
-                            value=val.replace(/_/g,' ');
+                            // .replace(/,/g,' ');
+                            .replace(/,/g,', ');
+                           // value=val.replace(/_/g,' ');
+                            value=val.replace(/\\_|_/g, (m) => (m === '_' ? ' ' : '_'));
+;
                         }
                         return bool?[property, value]: property+":"+ value;
                     }
@@ -180,8 +183,11 @@ export  default function getPropertyAndValue(
                     
                     const val=valuePortion.replace(/(?<!var\()(--[\w-]+)/g,'var($1)')
                     .replace(/^[(]/,'').replace(/[)]$/,'')
-                    .replace(/,/g,' ')
-                    .replace(/[_]/g,' ');
+                    // .replace(/,/g,' ')
+                    .replace(/,/g,', ')
+                   // .replace(/[_]/g,' ');
+                    .replace(/\\_|_/g, (m) => (m === '_' ? ' ' : '_'));
+
                     return bool?[prop,val]:prop+":"+ val;
                 }
 

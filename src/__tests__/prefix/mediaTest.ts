@@ -4,6 +4,8 @@ import media, {createRegexForMedia} from '../../prefix/responsive'
 
 describe("Media Test Create media Regex",()=>{
     test("Create Media Regex",()=>{
-         expect(createRegexForMedia(media.target)).toEqual(/^(print|@print|@hover-capable|@landscape|@portrait|@container-xs|@container-sm|@container-md|@container-lg|@container-xl|@container-xxl|@forced-color-active|@fca|@standalone|@browser|@short-height|@xsh|@p3|@motion-reduce|@mouse|@touch|@resolution-lg|@resolution-xl|@contrast-more|@data-reduce|xs|@xs|sm|@sm|md|@md|lg|@lg|xl|@xl|xxl|@xxl|dark|@dark|light|@light|@theme|@base|@reset|@rs|@components|@comps|@utils|@utilities|@starting-style|@ss)(?=[-|_])/)
+         expect(createRegexForMedia(media.target)).toEqual(
+/^(@forced-color-active|@starting-style|@hover-capable|@container-xxl|@motion-reduce|@resolution-lg|@resolution-xl|@contrast-more|@container-xs|@container-sm|@container-md|@container-lg|@container-xl|@short-height|@data-reduce|@standalone|@components|@landscape|@utilities|@portrait|@browser|@print|@mouse|@touch|@light|@theme|@reset|@comps|@utils|print|@dark|light|@base|@fca|@xsh|@xxl|dark|@p3|@xs|@sm|@md|@lg|@xl|xxl|@rs|@ss|xs|sm|md|lg|xl)(?=[-_\[])/
+)
     })
 })

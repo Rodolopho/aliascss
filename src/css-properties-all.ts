@@ -85,7 +85,7 @@ const cssProps:{
     alias:'ac',
     type:'s',
     compiler:(value:string)=>value.replace(/^-/,'').replace(/-(safe|unsafe|first|last|baseline)/g,' $1'),
-    values:['stretch:s','center:c','flex-start:fs','flex-end:fe','space-between:sb','space-around:sa','space-evenly:se'],
+    values:['start:s', 'end:e', 'normal:n','baseline:b:bl','stretch:s','center:c','flex-start:fs','flex-end:fe','space-between:sb','space-around:sa','space-evenly:se'],
 },
 'align-items':{// checked
     alias:'ai',
@@ -131,7 +131,7 @@ const cssProps:{
 },
 'animation-composition':{
     'alias':'anc',
-    compiler:(value:string)=>value.replace(/[-_]/g,', ')
+    compiler:(value:string)=>value.replace(/[-_]/g,' ')
 
 },
 'animation-delay':{// checked
@@ -212,7 +212,7 @@ const cssProps:{
 'animation-range-end':{
     'alias':'are',
     compiler:(value:string)=>value.replace(/-/g,' ').replace(/([\d])[p][\s]/,'$1% ').replace(/([\d])[p]$/,'$1%'),
-    values:['normal:nl','cover','contain:']
+    values:['normal:nl','cover','contain']
 },
 'animation-range-start':{
     'alias':'ars',
@@ -252,7 +252,7 @@ const cssProps:{
     compiler:(value:string,custom:{})=>{
         if(value.match(/^[-]?url/)){
             return url(value)
-        }else if(value.match(/[-]?(((repeating-)?(conic|linear|radial)-gradient)|(rrg|rg|lg|rcg|cg|rcg|rlg))([(-_][\w_-]+)/)){
+        }else if(value.match(/[-]?(((repeating-)?(conic|linear|radial)-gradient)|(rrg|rg|lg|rcg|cg|rlg))([(-_][\w_-]+)/)){
             return gradient(value,custom)
         }else{
             return color(value, custom)
@@ -270,19 +270,19 @@ const cssProps:{
     alias:'bgbm',
     type:'s',
     compiler:(value:string)=>value.replace(/^-/,'').replace(/(-|__)/g,', ').replace(/color,[\s]dodge/g,'color-dodge'),
-    values:['normal:nl','multiply:m','screen:s','overlay:o','darken:d','lighten:l','color-dodge:cd','saturation:sa|s2','color:c','luminosity:lu:l2'],
+    values:['normal:nl','multiply:m','screen:s','overlay:o','darken:d','lighten:l','color-dodge:cd','saturation:sa:s2','color:c','luminosity:lu:l2'],
 },
 'background-clip':{
     alias:'bgcl',
     type:'s',
     compiler:(value:string)=>value.replace(/^-/,'').replace(/(-|__)/g,', ').replace(/,[\s]b/g,'-b'),
-    values:['border-box:bb','padding-box:pb','content-box:cb'],
+    values:['border-box:bb','padding-box:pb','content-box:cb','text:t'],
 },
 'background-color':{
     alias:'bgc',
     type:'d',
     compiler:color,
-    values:['none:n'],
+   // values:[],
 },
 'background-image':{
     alias:'bgi',
@@ -365,7 +365,7 @@ const cssProps:{
     alias:'b',
     type:'d',
     compiler:border,
-    values:['none:n'],
+    values:['none:n','0'],
 },
 'border-block':{
     alias:'',
@@ -516,7 +516,7 @@ const cssProps:{
     alias:'bir',
     type:'s',
     // compiler:'',
-    values:['stretch:s','repeat:r','round:ro|r2','space:sp|s2'],
+    values:['stretch:s','repeat:r','round:ro:r2','space:sp:s2'],
 },
 'border-image-slice':{
     alias:'',
@@ -888,7 +888,7 @@ const cssProps:{
     alias:'',
     type:'d',
     compiler:(value:string)=>value.replace(/^-/,'').replace(/_[_]?/g,' '),
-    values:['none:n','strict:st','content:c','size:si','inline-size:is','layout:l','style:sty','paint:P']
+    values:['none:n','strict:st','content:c','size:si','inline-size:is','layout:l','style:sty','paint:p']
 },
 'contain-intrinsic-block-size':{
     alias:'',
@@ -928,7 +928,7 @@ const cssProps:{
 'container-name':{
      alias:'',
     type:'d',
-    compiler:(value:string)=>value.replace(/^-/,'').replace(/__/,' '),
+    compiler:(value:string)=>value.replace(/^-/,'').replace(/__/g,' '),
     values:[]
 },
 'container-type':{
@@ -952,7 +952,7 @@ const cssProps:{
     alias:'ci',
     type:'d',
     compiler:(value:string)=>value.replace(/^-/,'').replace(/[-]([-]?[\d])[-]?/g,' $1 '),
-    values:['none'],
+    values:['none:n'],
 },
 'counter-reset':{
     alias:'',
@@ -1061,7 +1061,7 @@ const cssProps:{
     alias:'f',// ----
     type:'s',
     // compiler:'',
-    values:['none:n','left:l','right:r',''],
+    values:['none:n','left:l','right:r'],
 },
  'font':{// --
      alias:'',
@@ -1087,13 +1087,13 @@ const cssProps:{
     alias:'fk',
     type:'s',
     // compiler:'',
-    values:['auto:a','normal:nl|n2','none:n'],
+    values:['auto:a','normal:nl:n2','none:n'],
 },
 'font-language-override':{
     alias:'flo',
     type:'d',
     compiler:(value:string)=>value.replace(/(\w+)/,'"$1"'),
-    values:['normal|nl'],
+    values:['normal|:nl'],
 },
 'font-size':{
     alias:'fs',
@@ -1160,7 +1160,7 @@ const cssProps:{
     alias:'fvn',
     type:'s',
     // compiler:'',
-    values:['normal:nl','ordinal:o','slashed-zero:sz','lining-nums:ln', 'oldstyle-nums:on', 'proportional-nums:pn', 'tabular-nums:yn', 'diagonal-fractions:df', 'stacked-fractions:sf'],
+    values:['normal:nl','ordinal:o','slashed-zero:sz','lining-nums:ln', 'oldstyle-nums:on', 'proportional-nums:pn', 'tabular-nums:tn', 'diagonal-fractions:df', 'stacked-fractions:sf'],
 },
 
 'font-variant-position':{
@@ -1210,7 +1210,7 @@ const cssProps:{
     type:'d',
     compiler:(value:string)=>repeat(value).replace(/[-]?(minmax)-(min-content|max-content|auto|\w+)-(min-content|max-content|auto|\w+)/g," $1($2 , $3 ) ")
             .replace(/[-]?(fit-content)[-]([\w]+)/g, "$1( $2 ) ")
-            .replace(/-([\d|a|a|m|f])/g,' $1')
+            .replace(/-([\daamf])/g,' $1')
             .replace(/([\d])d([\d])/g,'$1.$2').replace(/auto-flow-dense/g,'auto-flow dense').replace(/auto flow/,'auto-flow')
             .replace(/([\d])p([\s])/g,"$1% ").replace(/p$/,"%").replace(/-by[-\s]/g,' / '),
     values:['none:n'],
@@ -1353,7 +1353,7 @@ const cssProps:{
     // compiler:(value:string)=>{
     //     return value.replace(/[-]?(minmax)-(min-content|max-content|auto|\w+)-(min-content|max-content|auto|\w+)/g," $1($2 , $3 ) ")
     //         .replace(/[-]?(fit-content)[-]([\w]+)/g, "$1( $2 ) ")
-    //         .replace(/-([\d|a|a|m|f])/g,' $1')
+    //         .replace(/-([\daamf])/g,' $1')
     //         .replace(/([\d])d([\d])/g,'$1.$2')
     //         .replace(/([\d])p([\s])/g,"$1% ").replace(/p$/,"%");
     // },
@@ -1426,7 +1426,7 @@ const cssProps:{
 'inset-area':{
     alias:'ia',
     values:['none:n','top left:top-left:tl','start end:start-end:se','block-start center:block-start-center:bsc',
-        'inline-start block-end:inline-start block-end:isbe','x-start y-end:x-start-y-end:xsye',
+        'inline-start block-end:inline-start-block-end:isbe','x-start y-end:x-start-y-end:xsye',
         'center y-self-end:center-y-self-end:cye','top span-left:top-span-left:tsl',
         'center span-start:center-span-start:css','inline-start span-block-end:inline-start-span-block-end:issbe',
         'y-start span-x-end:y-start-span-x-end:yssxe','top span-all:top-span-all:tsa','block-end span-all:block-end-span-all:besa',
@@ -1481,14 +1481,14 @@ const cssProps:{
     alias:'jc',
     type:'s',
     // compiler:'',
-    values:['flex-start:fs','flex-end:fe','center:c','space-around:sa','space-evenly:se','space-between:sb'],
+    values:['left:l', 'right:r', 'stretch:st' ,'normal:n','start:s','end:e','flex-start:fs','flex-end:fe','center:c','space-around:sa','space-evenly:se','space-between:sb'],
 },
 'justify-items':{
     alias:'ji',
     type:'s',
     // compiler:'',
-    values:['legacy:le|l2','stretch:st|s2','start:s','left:l','center:c','end:e','right:r','flex-start:fs','flex-end:fe',
-    'normal:nl','baseline:b','first baseline:first-baseline:fb','last baseline:last-baseline:fl','self-start:ss','self-end:se',
+    values:['legacy:le:l2','stretch:st:s2','start:s','left:l','center:c','end:e','right:r','flex-start:fs','flex-end:fe',
+    'normal:nl','baseline:b','first baseline:first-baseline:fb','last baseline:last-baseline:lb','self-start:ss','self-end:se',
     'unsafe:us','safe center:safe-center:sc','unsafe center:unsafe-center:uc','legacy right:legacy-right:lr',
     'legacy left:legacy-left:ll','legacy center:legacy-center:lc'],
 },
@@ -1521,7 +1521,7 @@ const cssProps:{
     alias:'lc',
     type:'d',
     compiler:color,
-    values:['none:n'],
+    // values:[],
 },
 'line-break':{
     alias:'lb',
@@ -1581,7 +1581,7 @@ const cssProps:{
     alias:'m',
     type:'d',
     compiler:length,
-    values:[...remUnits,...remUnitsNegative],
+    values:['auto:a',...remUnits,...remUnitsNegative],
 },
 'margin-block':{
     alias:'',
@@ -1698,7 +1698,7 @@ const cssProps:{
     alias:'',
     type:'s',
     // compiler:'',
-    values:['repeat-x:rx','repeat-y:ry','repeat:r','space:r','round:ro:r2','no-repeat:nr'],
+    values:['repeat-x:rx','repeat-y:ry','repeat:r','space:s','round:ro:r2','no-repeat:nr'],
 },
 'mask-size':{
     alias:'',
@@ -1960,31 +1960,31 @@ const cssProps:{
     alias:'p',
     type:'d',
     compiler:length,
-    values:['none:n',...remUnits],
+    values:[...remUnits],
 },
 'padding-block':{
     alias:'',
     type:'s',
     compiler:length,
-    values:['none:n',...remUnits],
+    values:[...remUnits],
 },
 'padding-block-end':{
     alias:'pbe',
     type:'d',
     compiler:length,
-    values:['none:n',...remUnits],
+    values:[...remUnits],
 },
 'padding-block-start':{
     alias:'pbs',
     type:'d',
     compiler:length,
-    values:['none:n',...remUnits],
+    values:[...remUnits],
 },
 'padding-bottom':{
     alias:'pb',
     type:'d',
     compiler:length,
-    values:['none:n',...remUnits],
+    values:[...remUnits],
 },
 'padding-inline':{
     alias:'pi',
@@ -1996,31 +1996,31 @@ const cssProps:{
     alias:'pie',
     type:'d',
     compiler:length,
-    values:['none:n',...remUnits],
+    values:[...remUnits],
 },
 'padding-inline-start':{
     alias:'pis',
     type:'d',
     compiler:length,
-    values:['none:n',...remUnits],
+    values:[...remUnits],
 },
 'padding-left':{
     alias:'pl',
     type:'d',
     compiler:length,
-   values:['none:n',...remUnits],
+   values:[...remUnits],
 },
 'padding-right':{
     alias:'pr',
     type:'d',
     compiler:length,
-   values:['none:n',...remUnits],
+   values:[...remUnits],
 },
 'padding-top':{
     alias:'pt',
     type:'d',
     compiler:length,
-    values:['none:n',...remUnits],
+    values:[...remUnits],
 },
 'page':{
     alias:'pg',
@@ -2109,6 +2109,16 @@ const cssProps:{
     type:'d',
     compiler:(value:string)=>"-"+value,
     values:['none:n']
+},
+'position-area':{
+    // alias:'pa',
+    values:['none:n','top left:top-left:tl','start end:start-end:se','block-start center:block-start-center:bsc',
+        'inline-start block-end:inline-start-block-end:isbe','x-start y-end:x-start-y-end:xsye',
+        'center y-self-end:center-y-self-end:cye','top span-left:top-span-left:tsl',
+        'center span-start:center-span-start:css','inline-start span-block-end:inline-start-span-block-end:issbe',
+        'y-start span-x-end:y-start-span-x-end:yssxe','top span-all:top-span-all:tsa','block-end span-all:block-end-span-all:besa',
+        'x-self-start span-all:x-self-start-span-all:xsssa','top:t', 'inline-start:is', 'center:c', 'span-all:sa','end:e'
+    ],
 },
 
 'print-color-adjust':{
@@ -2485,7 +2495,7 @@ const cssProps:{
     alias:'to',
     type:'s',
     // compiler:'',
-    values:['clip:c','ellipsis:e',''],
+    values:['clip:c','ellipsis:e'],
 },
 'text-rendering':{
     alias:'',
@@ -2623,7 +2633,7 @@ const cssProps:{
     alias:'ub',
     type:'s',
     // compiler:'',
-    values:['normal:nl','embed:e','isolate:i','bidi-override:bo','isolate-override:io','plaintext:p|pt'],
+    values:['normal:nl','embed:e','isolate:i','bidi-override:bo','isolate-override:io','plaintext:p:pt'],
 },
 'user-select':{
     alias:'us',
@@ -2707,7 +2717,7 @@ const cssProps:{
 'will-change':{
     alias:'wc',// --
     type:'s',
-    compiler:(value:string)=>value.replace(/^-/,'').replace(/__/,', '),
+    compiler:(value:string)=>value.replace(/^-/,'').replace(/__/g,', '),
     values:['auto:a','scroll-position:sc','contents:c','transform:tf','opacity:o','left:l','top:t'],
 },
 'word-break':{
@@ -2854,175 +2864,303 @@ const cssProps:{
     values:['transparent:t'],
 },
 
-/*
-// ---------------------------------CUSTOM
-// padding, margin
-'padding-x':{
-    type:'group',
-    compiler:(y)=>{
-        if(/^--[a-z]/.test(y)){
-            return `padding-left:var(${y});padding-right:var(${y})`;
-        }
-        const value=y.split('-');
-        if(value.length===3){
-            return `padding-left:${value[1]};padding-right:${value[2]}`;
-        }else if(value.length===2){
-            return `padding-left:${value[1]};padding-right:${value[1]}`;
-        }
-        // else{
-        //     return `padding-left:${y};padding-right:${y}`;
-        // }
-        },
-    groups:{
-        0:"padding-left:0;padding-right:0",
-    },
+
+
+// ---------------- New properties ----------------
+// Paste inside the cssProps object. Uses the same imports already in the file
+// (length, color, border, url). Aliases are left empty on purpose: these are
+// less common properties, so the full semantic name is the intended form.
+
+// ---------- Fonts & text rendering ----------
+'webkit-font-smoothing':{
+    alias:'',
+    property:'-webkit-font-smoothing',
+    type:'s',
+    values:['auto:a','none:n','antialiased:aa','subpixel-antialiased:sa'],
 },
-'px':{
-    type:'group',
-    compiler:(y)=>{
-        if(/^--[a-z]/.test(y)){
-            return `padding-left:var(${y});padding-right:var(${y})`;
-        }
-        const value=y.split('-');
-        if(value.length===3){
-            return `padding-left:${value[1]};padding-right:${value[2]}`;
-        }else if(value.length===2){
-            return `padding-left:${value[1]};padding-right:${value[1]}`;
-        }
-        // else{
-        //     return `padding-left:${y};padding-right:${y}`;
-        // }
-        },
-    groups:{
-        0:"padding-left:0;padding-right:0",
+'moz-osx-font-smoothing':{
+    alias:'',
+    property:'-moz-osx-font-smoothing',
+    type:'s',
+    values:['auto:a','grayscale:gs'],
+},
+'text-size-adjust':{
+    alias:'',
+    type:'d',
+    compiler:length,
+    values:['none:n','auto:a'],
+},
+'webkit-text-size-adjust':{
+    alias:'',
+    property:'-webkit-text-size-adjust',
+    type:'d',
+    compiler:length,
+    values:['none:n','auto:a'],
+},
+'webkit-text-fill-color':{
+    alias:'',
+    property:'-webkit-text-fill-color',
+    type:'d',
+    compiler:color,
+    values:['transparent:t','currentcolor:cc'],
+},
+'webkit-text-stroke':{
+    // webkit-text-stroke-1px-red  ->  -webkit-text-stroke: 1px red
+    alias:'',
+    property:'-webkit-text-stroke',
+    type:'d',
+    compiler:(value:string, custom:any)=>{
+        const m=value.match(/^-([^-]+)-(.+)$/);
+        if(!m) return length(value);
+        return `${m[1].replace(/(\d)d(\d)/,'$1.$2')} ${color('-'+m[2],custom)}`;
     },
+    values:[],
+},
+'webkit-text-stroke-width':{
+    alias:'',
+    property:'-webkit-text-stroke-width',
+    type:'d',
+    compiler:length,
+    values:['thin:t','medium:m','thick:th'],
+},
+'webkit-text-stroke-color':{
+    alias:'',
+    property:'-webkit-text-stroke-color',
+    type:'d',
+    compiler:color,
+    values:[],
+},
+'text-decoration-skip-ink':{
+    alias:'',
+    type:'s',
+    values:['auto:a','none:n','all'],
+},
+'text-emphasis-style':{
+    alias:'',
+    type:'s',
+    values:['none:n','filled:f','open:o','dot:d','circle:c','double-circle:dc','triangle:t','sesame:s',
+        'filled dot:filled-dot:fd','open dot:open-dot:od','filled circle:filled-circle:fc','open circle:open-circle:oc'],
+},
+'text-emphasis-position':{
+    alias:'',
+    type:'s',
+    values:['over:o','under:u','over right:over-right:or','over left:over-left:ol',
+        'under right:under-right:ur','under left:under-left:ul'],
+},
+'font-optical-sizing':{
+    alias:'',
+    type:'s',
+    values:['auto:a','none:n'],
+},
+'font-palette':{
+    // font-palette---my-palette  ->  font-palette: --my-palette
+    alias:'',
+    type:'d',
+    compiler:(value:string)=>value.replace(/^-/,''),
+    values:['normal:nl','light:l','dark:d'],
+},
+'font-synthesis-weight':{
+    alias:'',
+    type:'s',
+    values:['auto:a','none:n'],
+},
+'font-synthesis-style':{
+    alias:'',
+    type:'s',
+    values:['auto:a','none:n','oblique-only:oo'],
+},
+'font-synthesis-small-caps':{
+    alias:'',
+    type:'s',
+    values:['auto:a','none:n'],
+},
+'hyphenate-character':{
+    // hyphenate-character-auto, or a string: hyphenate-character-~  ->  "~"
+    alias:'',
+    type:'d',
+    compiler:(value:string)=>`"${value.replace(/^-/,'').replace(/\\_/g,'\u0000').replace(/_/g,' ').replace(/\u0000/g,'_')}"`,
+    values:['auto:a'],
+},
+'hyphenate-limit-chars':{
+    // hyphenate-limit-chars-6-3-2  ->  6 3 2
+    alias:'',
+    type:'d',
+    compiler:(value:string)=>value.replace(/^-/,'').replace(/-/g,' '),
+    values:['auto:a'],
+},
+'text-box':{
+    // text-box-trim-both_cap_alphabetic  ->  trim-both cap alphabetic
+    alias:'',
+    type:'d',
+    compiler:(value:string)=>value.replace(/^-/,'').replace(/_/g,' '),
+    values:['normal:nl'],
+},
+'text-box-trim':{
+    alias:'',
+    type:'s',
+    values:['none:n','trim-start:ts','trim-end:te','trim-both:tb'],
+},
+'text-box-edge':{
+    // text-box-edge-cap_alphabetic  ->  cap alphabetic
+    alias:'',
+    type:'d',
+    compiler:(value:string)=>value.replace(/^-/,'').replace(/_/g,' '),
+    values:['auto:a'],
 },
 
-'padding-y':{
-    type:'group',
-    compiler:(y)=>{
-        if(/^--[a-z]/.test(y)){
-            return `padding-top:var(${y});padding-bottom:var(${y})`;
-        }
-        const value=y.split('-');
-        if(value.length===3){
-            return `padding-top:${value[1]};padding-bottom:${value[2]}`;
-        }else if(value.length===2){
-            return `padding-top:${value[1]};padding-bottom:${value[1]}`;
-        }
-        // else{
-        //     return `padding-top:${y};padding-bottom:${y}`;
-        // }
-        },
-    groups:{
-        0:"padding-top:0;padding-bottom:0",
-    },
+// ---------- Logical border shorthands ----------
+'border-block-start':{
+    alias:'',
+    type:'d',
+    compiler:border,
+    values:['none:n'],
 },
-'py':{
-    type:'group',
-    compiler:(y)=>{
-        if(/^--[a-z]/.test(y)){
-            return `padding-top:var(${y});padding-bottom:var(${y})`;
-        }
-        const value=y.split('-');
-        if(value.length===3){
-            return `padding-top:${value[1]};padding-bottom:${value[2]}`;
-        }else if(value.length===2){
-            return `padding-top:${value[1]};padding-bottom:${value[1]}`;
-        }
-        // else{
-        //     return `padding-top:${y};padding-bottom:${y}`;
-        // }
-        },
-    groups:{
-        0:"padding-top:0;padding-bottom:0",
-    },
+'border-block-end':{
+    alias:'',
+    type:'d',
+    compiler:border,
+    values:['none:n'],
 },
-// Margin
-'margin-x':{
-    type:'group',
-    compiler:(y)=>{
-        if(/^--[a-z]/.test(y)){
-            return `margin-left:var(${y});margin-right:var(${y})`;
-        }
-        const value=y.replace(/--/g,'-M').split('-');
-        if(value.length===3){
-            return `margin-left:${value[1].replace("M",'-')};margin-right:${value[2].replace("M",'-')}`;
-        }else if(value.length===2){
-            return `margin-left:${value[1].replace("M",'-')};margin-right:${value[1].replace("M",'-')}`;
-        }
-        // else{
-        //     return `margin-left:${y};margin-right:${y}`;
-        // }
-        },
-    groups:{
-        0:"margin-left:0;margin-right:0",
-    },
+'border-inline-start':{
+    alias:'',
+    type:'d',
+    compiler:border,
+    values:['none:n'],
 },
-'mx':{
-    type:'group',
-    compiler:(y)=>{
-        if(/^--[a-z]/.test(y)){
-            return `margin-left:var(${y});margin-right:var(${y})`;
-        }
-        const value=y.replace(/--/g,'-M').split('-');
-        if(value.length===3){
-            return `margin-left:${value[1].replace("M",'-')};margin-right:${value[2].replace("M",'-')}`;
-        }else if(value.length===2){
-            return `margin-left:${value[1].replace("M",'-')};margin-right:${value[1].replace("M",'-')}`;
-        }
-        // else{
-        //     return `margin-left:${y};margin-right:${y}`;
-        // }
-        },
-    groups:{
-        0:"margin-left:0;margin-right:0",
-    },
+'border-inline-end':{
+    alias:'',
+    type:'d',
+    compiler:border,
+    values:['none:n'],
 },
 
-'margin-y':{
-    type:'group',
-    compiler:(y)=>{
-        if(/^--[a-z]/.test(y)){
-            return `margin-top:var(${y});margin-bottom:var(${y})`;
-        }
-        const value=y.replace(/--/g,'-M').split('-');
-        if(value.length===3){
-            return `margin-top:${value[1].replace("M",'-')};margin-bottom:${value[2].replace("M",'-')}`;
-        }else if(value.length===2){
-            return `margin-top:${value[1].replace("M",'-')};margin-bottom:${value[1].replace("M",'-')}`;
-        }
-        // else{
-        //     return `margin-top:${y};margin-bottom:${y}`;
-        // }
-        },
-    groups:{
-        0:"margin-top:0;margin-bottom:0",
-    },
+// ---------- Overflow (logical) ----------
+'overflow-block':{
+    alias:'',
+    type:'s',
+    values:['visible:v','hidden:h','clip:c','scroll:s','auto:a'],
 },
-'my':{
-    type:'group',
-    compiler:(y)=>{ return "fuck";
-        if(/^--[a-z]/.test(y)){
-            return `margin-top:var(${y});margin-bottom:var(${y})`;
-        }
-        const value=y.replace(/--/g,'-M').split('-');
-        if(value.length===3){
-            return `margin-top:${value[1].replace("M",'-')};margin-bottom:${value[2].replace("M",'-')}`;
-        }else if(value.length===2){
-            return `margin-top:${value[1].replace("M",'-')};margin-bottom:${value[1].replace("M",'-')}`;
-        }
-        // else{
-        //     return `margin-top:${y};margin-bottom:${y}`;
-        // }
-        },
-    groups:{
-        0:"margin-top:0;margin-bottom:0",
-        1:`margin-top:${1/4}rem;margin-bottom:${1/4}rem`,
-        '-1ss':`margin-top:-${1/4}rem;margin-bottom:-${1/4}rem`,
-    },
-}
-    */
+'overflow-inline':{
+    alias:'',
+    type:'s',
+    values:['visible:v','hidden:h','clip:c','scroll:s','auto:a'],
+},
+
+// ---------- Anchor positioning ----------
+'position-try-fallbacks':{
+    // position-try-fallbacks-flip-block__flip-inline   ->  flip-block, flip-inline
+    // position-try-fallbacks-flip-block_flip-inline    ->  flip-block flip-inline
+    // position-try-fallbacks---my-try                  ->  --my-try
+    alias:'',
+    type:'d',
+    compiler:(value:string)=>value.replace(/^-/,'').replace(/__/g,', ').replace(/_/g,' '),
+    values:['none:n','flip-block:fb','flip-inline:fi','flip-start:fs'],
+},
+'position-try-order':{
+    alias:'',
+    type:'s',
+    values:['normal:nl','most-width:mw','most-height:mh','most-block-size:mbs','most-inline-size:mis'],
+},
+'position-visibility':{
+    alias:'',
+    type:'s',
+    values:['always:a','anchors-visible:av','no-overflow:no'],
+},
+'anchor-scope':{
+    // same convention as anchor-name: anchor-scope-card  ->  --card
+    alias:'',
+    type:'d',
+    compiler:(value:string)=>"-"+value.replace(/__/g, ', --'),
+    values:['none:n','all'],
+},
+
+// ---------- Animation & view transitions ----------
+'interpolate-size':{
+    alias:'',
+    type:'s',
+    values:['numeric-only:no','allow-keywords:ak'],
+},
+'view-transition-class':{
+    // view-transition-class-card_slide  ->  card slide
+    alias:'',
+    type:'d',
+    compiler:(value:string)=>value.replace(/^-/,'').replace(/_/g,' '),
+    values:['none:n'],
+},
+
+// ---------- SVG ----------
+// `r` is intentionally not added: it is already the alias for `right`.
+'cx':{
+    alias:'',
+    type:'d',
+    compiler:length,
+    values:[],
+},
+'cy':{
+    alias:'',
+    type:'d',
+    compiler:length,
+    values:[],
+},
+'rx':{
+    alias:'',
+    type:'d',
+    compiler:length,
+    values:['auto:a'],
+},
+'ry':{
+    alias:'',
+    type:'d',
+    compiler:length,
+    values:['auto:a'],
+},
+'stroke-miterlimit':{
+    alias:'',
+    type:'d',
+    compiler:(value:string)=>value.replace(/^-/,'').replace(/(\d)d(\d)/,'$1.$2'),
+    values:[],
+},
+'clip-rule':{
+    alias:'',
+    type:'s',
+    values:['nonzero:nz','evenodd:eo'],
+},
+'shape-rendering':{
+    alias:'',
+    type:'s',
+    values:['auto:a','optimizeSpeed:os','crispEdges:ce','geometricPrecision:gp'],
+},
+'dominant-baseline':{
+    alias:'',
+    type:'s',
+    values:['auto:a','alphabetic','ideographic','middle:m','central:c','mathematical','hanging','text-top','text-bottom'],
+},
+'marker':{
+    alias:'',
+    type:'d',
+    compiler:(value:string)=>url(value),
+    values:['none:n'],
+},
+'marker-start':{
+    alias:'',
+    type:'d',
+    compiler:(value:string)=>url(value),
+    values:['none:n'],
+},
+'marker-mid':{
+    alias:'',
+    type:'d',
+    compiler:(value:string)=>url(value),
+    values:['none:n'],
+},
+'marker-end':{
+    alias:'',
+    type:'d',
+    compiler:(value:string)=>url(value),
+    values:['none:n'],
+},
+
+
 
 
 }

@@ -118,6 +118,32 @@ describe("Test Return statement",()=>{
      test("Return statement transform as function",()=>{
          expect(statement.make('tf-translate3d(0px,0px,0px)',undefined,true)).toBe('transform:translate3d(0px,0px,0px)');
     })
+     test("Group multi in single block",()=>{
+         expect(statement.groupMulti('all-unset bn p-16px-20px br-8px bg--primary-button ','button')).toBe(`.button{
+all:unset; 
+border:none; 
+padding: 16px 20px; 
+border-radius: 8px; 
+background:var(--primary-button); 
+}`);
+    })
+
+
+    test("Group multi in single block",()=>{
+         expect(statement.groupMulti('all-unset bn p-16px-20px br-8px bg--primary-button ','button')).toBe(`.button{
+all:unset; 
+border:none; 
+padding: 16px 20px; 
+border-radius: 8px; 
+background:var(--primary-button); 
+}`);
+    })
+
+
+//     test("Return statement lightDark className",()=>{
+//          expect(statement.make('ButtonRA',undefined,true)).toBe('color:light-dark(red,blue)');
+//     })
+    
 //     ----New 
     
 })

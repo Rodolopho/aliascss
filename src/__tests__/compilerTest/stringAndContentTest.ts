@@ -22,6 +22,10 @@ describe(" Content Test",()=>{
          expect(content("Hello_World")).toBe('\"Hello World\"')
     })
     test("content css entities test",()=>{
-         expect(content("_0034")).toBe("' \\0034'")
+         expect(content("_0034")).toBe('"\\0034"')
     })
+     test("content css entities test",()=>{
+         expect(content("_0034_0035")).toBe('"\\0034 \\0035"')
+    })
+    
 })
