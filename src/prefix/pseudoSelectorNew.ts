@@ -1,10 +1,141 @@
-import prefix,{createRegexForPseudo} from './PseudoPrefixNew.js';
+import prefix, { createRegexForPseudo } from './PseudoPrefixNew.js';
 import extractPrefix from './extractPrefix.js';
 
+// ---------------------------------------------------------------------------
+// Built once at module load, not on every call
+// ---------------------------------------------------------------------------
+const pseudoMatch = createRegexForPseudo(prefix);
+
+// Functional pseudos whose argument is an AliasCSS selector:
+//   --not(…) --has(…) --Has(…) --is(…) --Is(…) --where(…) --Where(…) --hs(…) --w(…) --W(…) --n(…)
+const FN_PSEUDO = /^-(-?(?:not|has|Has|is|Is|where|Where|hs|w|W|n))\(/;
+
+// Functional pseudos whose argument is an nth formula (passed through as is):
+//   --nth-child(2n+1) --nth-last-child(…) --nth-of-type(…) --nth-last-of-type(…)
+//   --nc(…) --nlc(…) --nthot(…) --nlot(…)
+const NTH_PSEUDO = /^-(-?n(?:th-child|th-last-child|th-last-of-type|th-of-type|c|lc|lot|thot))\(/;
+
+// nth without parentheses, number or keyword after a dash:
+//   --nth-child-3  --nth-last-child-2n  --nth-of-type-1  --nth-last-of-type-2
+const NTH_DASH_LONG = /^(--nth-(?:child|last-child|of-type|last-of-type))-([0-9]+n?)(?=[-_])/;
+//   --nc-3  --nlc-odd  --nthot-2n  --nlot-1
+const NTH_DASH_SHORT = /^(--(?:nc|nlc|nthot|nlot))-([a-z0-9]+)(?=[-_])/;
+
+// Selector pseudos without parentheses, one simple selector after a dash:
+//   --not-first-child-…  --has_img-…  --is-…
+const FN_DASH = /^-(-(?:not|has|Has|is|Is|where|Where|hs|w|W|n))([_-]+[a-zA-Z0-9.,]+)(?=[-_])/;
+
+// --lang-en-…
+const LANG_DASH = /^--lang-([a-zA-Z0-9]+)(?=[-_])/;
+
+// Given the index of an opening "(", return [inside, rest after the matching ")"]
+function splitBalanced(str: string, open: number): [string, string] | null {
+    let depth = 0;
+    for (let i = open; i < str.length; i++) {
+        const ch = str[i];
+        if (ch === '\\') { i++; continue; }          // skip escaped characters
+        if (ch === '(') depth++;
+        else if (ch === ')' && --depth === 0) return [str.slice(open + 1, i), str.slice(i + 1)];
+    }
+    return null;                                      // unbalanced: not a valid class
+}
+
+// Returns [rest of the class name, compiled pseudo selector] or null
+export default function PseudoEleStateNew(data: string): string[] | null {
+    if (!pseudoMatch.test(data)) return null;
+
+    // 1. --not(…) --has(…) --is(…) --where(…): argument is itself an AliasCSS selector
+    const fn = data.match(FN_PSEUDO);
+    if (fn) {
+        const parts = splitBalanced(data, fn[0].length - 1);
+        if (!parts) return null;
+        const [inner, rest] = parts;
+        if (!inner) return [rest, ''];
+        const [result] = extractPrefix(inner + '-display-none');
+        return [rest, `${prefix['-' + fn[1]]}(${result})`];
+    }
+
+    // 2. --nth-child(…) --nc(…) …: argument passed through as is
+    const nth = data.match(NTH_PSEUDO);
+    if (nth) {
+        const parts = splitBalanced(data, nth[0].length - 1);
+        if (!parts) return null;
+        const [inner, rest] = parts;
+        return [rest, `${prefix['-' + nth[1]]}(${inner})`];
+    }
+
+    // 3. --nth-child-3 …
+    let m = data.match(NTH_DASH_LONG) || data.match(NTH_DASH_SHORT);
+    if (m) {
+        return [data.slice(m[0].length), `${prefix[m[1]]}(${m[2]})`];
+    }
+
+    // 4. --not-first-child-… --has_img-…
+    m = data.match(FN_DASH);
+    if (m) {
+        const [result] = extractPrefix(m[2] + '-display-none');
+        return [data.slice(m[0].length), `${prefix['-' + m[1]]}(${result})`];
+    }
+
+    // 5. --lang-en-…
+    m = data.match(LANG_DASH);
+    if (m) {
+        return [data.slice(m[0].length), `:lang(${m[1]})`];
+    }
+
+    // 6. Plain pseudo from the prefix map: --hover-… --before-…
+    m = data.match(pseudoMatch);
+    if (m && Object.prototype.hasOwnProperty.call(prefix, m[1])) {
+        return [data.slice(m[1].length), prefix[m[1]]];
+    }
+
+    return null;
+}
+/* 
+import prefix,{createRegexForPseudo} from './PseudoPrefixNew.js';
+import extractPrefix from './extractPrefix.js';
+// Built once, not on every call
+const pseudoMatch = createRegexForPseudo(prefix);
+
+// Functional pseudos that take a selector: --not( --has( --is( --where( …
+const FN_PSEUDO  = /^-(-?(?:not|has|Has|is|Is|where|Where|hs|w|W|n))\(/;
+// Functional pseudos that take an nth formula: --nth-child( --nc( …
+const NTH_PSEUDO = /^-(-?n(?:th-child|th-last-child|th-last-of-type|th-of-type|c|lc|lot|ot))\(/;
+
+// Given the index of an opening "(", return [inside, rest after the matching ")"]
+function splitBalanced(str: string, open: number): [string, string] | null {
+    let depth = 0;
+    for (let i = open; i < str.length; i++) {
+        const ch = str[i];
+        if (ch === '\\') { i++; continue; }          // skip escaped characters
+        if (ch === '(') depth++;
+        else if (ch === ')' && --depth === 0) return [str.slice(open + 1, i), str.slice(i + 1)];
+    }
+    return null;                                      // unbalanced: not a valid class
+}
+
 export default function PseudoEleStateNew(data:string):string[]|null{
-    // const match=createRegexForPseudo({...prefix,'--KKK':','});
-    const match=createRegexForPseudo(prefix);
-    if(!match.test(data)) return null;
+       if (!pseudoMatch.test(data)) return null;
+        // --not(…) --has(…) --is(…) --where(…): the argument is itself an AliasCSS selector
+    const fn = data.match(FN_PSEUDO);
+    if (fn) {
+        const parts = splitBalanced(data, fn[0].length - 1);
+        if (!parts) return null;
+        const [inner, rest] = parts;
+        if (!inner) return [rest, ''];
+        const [result] = extractPrefix(inner + '-display-none');
+        return [rest, `${prefix['-' + fn[1]]}(${result})`];
+    }
+
+    // --nth-child(…) --nc(…) …: the argument is passed through as is
+    const nth = data.match(NTH_PSEUDO);
+    if (nth) {
+        const parts = splitBalanced(data, nth[0].length - 1);
+        if (!parts) return null;
+        const [inner, rest] = parts;
+        return [rest, `${prefix['-' + nth[1]]}(${inner})`];
+    }
+  
 
     const matchAndFunc=[
         {
@@ -74,7 +205,7 @@ export default function PseudoEleStateNew(data:string):string[]|null{
         return [cn,`:lang(${cont})`]
     }
     else{
-        const alias = data.match(match);
+        const alias = data.match(pseudoMatch);
         if (alias) {
             if (prefix.hasOwnProperty(alias[0])) {
                
@@ -87,4 +218,4 @@ export default function PseudoEleStateNew(data:string):string[]|null{
     }
 }
 
-  
+  */

@@ -3,6 +3,7 @@ const config:{
     prefix:string|null,
     matchExtractorFunction:RegExp|null,
     matchRegExp:RegExp,
+    asRegExpMatcher:RegExp,
     matchRegExpWithColon:RegExp,
     matchRegExpKeyFrame:RegExp,
     matchRegExpWithColonKeyFrame:RegExp
@@ -43,6 +44,7 @@ const config:{
     createExtractorRegex:(fname:string)=>new RegExp('(?:'+fname+')' + "[\\s*]?(`|\\(["+`"'])`+ "([^'`"+'"]+)' + "(`|" + `["']` + "\\))"),
     createCSSModuleRegex:(fname:string)=>new RegExp("(?:"+fname+")\\[[`'"+'"]([^`"'+"']+)(?:[`'"+'"]\\])'),
 
+    asRegExpMatcher:/b/,
     // globalValues:['initial:ini','inherit:in','unset:un', 'revert:re','revert-layer:rl'],
     globalValues:['initial','inherit','unset', 'revert','revert-layer'],
 
@@ -73,7 +75,7 @@ const config:{
         `var(--space-32,${32/4}rem):32`,
     ],
 
-       remUnitsNegative:[`calc( -1 * var(--space-1,${2/4}rem)):-1`,// calc( -1 * var(--mt))
+       remUnitsNegative:[`calc( -1 * var(--space-1,${1/4}rem)):-1`,// calc( -1 * var(--mt))
         `calc( -1 * var(--space-2,${2/4}rem)):-2`,
         `calc( -1 * var(--space-3,${3/4}rem)):-3`,
         `calc( -1 * var(--space-4,${4/4}rem)):-4`,

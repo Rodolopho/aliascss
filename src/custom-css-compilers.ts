@@ -1,5 +1,5 @@
 import prebuild from "./prebuild.js";
-import { cssVarWithDefault } from "./utils/helper.js";
+import { cssVarWithDefault,splitByCommaOutsideParens } from "./utils/helper.js";
 import color from './compilers/color.js';
 import length from './compilers/length.js';
 // import {compiler} from './returnStatement.js';
@@ -146,7 +146,7 @@ const cssCustomCompilers:{
         const val=value.replace(/^\(/,'').replace(/\)$/,'').trim();
         const stm=`
             ${val?('--accentColor:'+color(val,custom)+";"):''}
-            --border-color: ${color('accentRA',custom)};
+            --button-color: ${color('accentRA',custom)};
             --button-background: ${color('accentRATheme100',custom)};
             --button-gradient:${color('accentRATheme200',custom)};
             --button-border: ${color('accentRATheme300',custom)};
@@ -507,7 +507,7 @@ const cssCustomCompilers:{
     type:'group',
     compiler:(y)=>{
         if(/^--[a-zA-Z]/.test(y)){
-            return `padding-left:var(${y});padding-right:var(${y})`;
+            return `padding-left:${cssVarWithDefault(y,length)};padding-right:${cssVarWithDefault(y,length)}`;
         }
         const value=y.split('-');
         if(value.length===3){

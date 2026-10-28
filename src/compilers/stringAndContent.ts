@@ -7,7 +7,8 @@ export  function string(str: string, custom: { [key: string]: { [key: string]: s
 export default function content(str: string) {
   // for CSS entities
   if (str.match(/^_/)) {
-    return '"' + str.split("_").join(" \\").trim() + '"';
+    // return '"' + str.split("_").join(" \\").trim() + '"';
+    return '"' + str.slice(1).split('_').map(c => '\\' + c).join('') + '"';
   }
 
   str = str.replace(/^[-]/, '');

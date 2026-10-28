@@ -96,3 +96,40 @@ export function stylesToCSS(stylesObj:{[key:string]:string}, selector:string) {
   
   return cssRules;
 }
+
+// Find the group: the trailing "]" and the "[" that really opens it.
+// Brackets inside (...) are ignored.
+export function matchTrailingGroup(s: string): { prefix: string; body: string } | null {
+    if (!s.endsWith(']')) return null;
+    let sq = 0;
+    let par = 0;
+    for (let i = s.length - 1; i >= 0; i--) {
+        const c = s[i];
+        if (c === ')') par++;
+        else if (c === '(') par--;
+        else if (par === 0) {
+            if (c === ']') sq++;
+            else if (c === '[' && --sq === 0) return { prefix: s.slice(0, i), body: s.slice(i + 1, -1) };
+        }
+    }
+    return null;
+}
+
+// Split on commas that are outside both (...) and [...]
+export function splitTopLevel(str: string): string[] {
+    const out: string[] = [];
+    let sq = 0; let par = 0; let cur = '';
+    for (const c of str) {
+        if (c === '(') par++; else if (c === ')') par--;
+        else if (c === '[') sq++; else if (c === ']') sq--;
+        if (c === ',' && !sq && !par) { out.push(cur); cur = ''; } else cur += c;
+    }
+    if (cur) out.push(cur);
+    return out;
+}
+
+// Join prefix + item. A combinator item (starts with "_") is attached directly.
+export const joinGroupItem = (prefix: string, item: string) =>
+    prefix && item.startsWith('_')
+        ? prefix + item
+        : (prefix + '-').replace(/--$/, '-') + item.replace(/^--/, '-');

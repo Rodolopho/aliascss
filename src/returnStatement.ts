@@ -12,11 +12,16 @@ import config from "./config.js";
 import cssProps from "./css-properties-all.js";
 import { staticClassNamesAlias } from "./static/staticClassNamesAlias.js";
 import postcss from "postcss";
-import { splitByCommaOutsideParens } from "./utils/helper.js";
+import { splitByCommaOutsideParens, matchTrailingGroup, splitTopLevel, joinGroupItem } from "./utils/helper.js";
 import cssCustomCompilers from "./custom-css-compilers.js";
 // import customGroups from './prebuild.js';
 
 const [staticClassNamesWithAlias, cssPropsWithAlias]=createCompilerObj(cssProps,config.globalValues);
+const NAME = '[a-zA-Z_][\\w-]*(?:\\/[a-zA-Z_][\\w-]*)*';
+
+const AS_EXPORT = new RegExp(
+            `--as-(?<names>${NAME}|\\[${NAME}(?:,${NAME})*\\])$`
+            );
 
 
 export const compiler:{
@@ -67,11 +72,7 @@ export const compiler:{
             }
         }
         // Budle atomice class name in new 
-        const NAME = '[a-zA-Z_][\\w-]*(?:\\/[a-zA-Z_][\\w-]*)*';
-
-            const AS_EXPORT = new RegExp(
-            `--as-(?<names>${NAME}|\\[${NAME}(?:,${NAME})*\\])$`
-            );
+        
         if(AS_EXPORT.test(className)){
             const asMatch=className.match(AS_EXPORT)??[null,null];
             if(asMatch[0] && asMatch[1]){
@@ -83,16 +84,25 @@ export const compiler:{
         
         let unPrefixedClassName=className;
         // check for [group-acss,]
-        const matchGroupCSS=className.match(/\[([^[]*)\]$/);
-        if(matchGroupCSS){
+        // old
+        // const matchGroupCSS=className.match(/\[([^[]*)\]$/);
+        // if(matchGroupCSS){
             
-            const asString=splitByCommaOutsideParens(matchGroupCSS[1])
-            // .split(',')
-            .map(e=>(className.replace(matchGroupCSS[0],'')+"-").replace(/--$/,'-')+e.replace(/^--/,'-'))
-            .join(' ');
-            return this.group(asString,as?as:className);
+        //     const asString=splitByCommaOutsideParens(matchGroupCSS[1])
+        //     // .split(',')
+        //     .map(e=>(className.replace(matchGroupCSS[0],'')+"-").replace(/--$/,'-')+e.replace(/^--/,'-'))
+        //     .join(' ');
+        //     return this.group(asString,as?as:className);
+        // }
+        // --end old
+
+        // New
+        const grp = matchTrailingGroup(className);
+        if (grp) {
+            const asString = splitTopLevel(grp.body).map(e => joinGroupItem(grp.prefix, e)).join(' ');
+            return this.group(asString, as ? as : className);
         }
-        //
+        // EONEW
         let beforeClassNameSelector='';
         if(this.prefix && !className.match(new RegExp('^'+this.prefix+"[-]"))){
             return null;

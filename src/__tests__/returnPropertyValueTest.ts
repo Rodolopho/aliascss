@@ -84,7 +84,13 @@ describe('Return property and value test',()=>{
     test('getProperty and Value   value as function transform  ',()=>{
         expect(getPropertyAndValue('tf-translate3d(0px,0px,0px)',compilerObj,staticClassNames,{},extractProperty,true)?.toString()).toBe(['transform','translate3d(0px,0px,0px)'].toString())
     })
+
+     test('getProperty and Value   value as function transform  ',()=>{
+        expect(getPropertyAndValue('margin-inline-start(20px)',compilerObj,staticClassNames,{},extractProperty,true)?.toString()).toBe(['margin-inline-start','20px'].toString())
+    })
     // test('getProperty and Value  css-var Test return array when true is passed',()=>{
     //     expect(getPropertyAndValue('ring--red',compilerObj,staticClassNames,{},extractProperty,true)?.toString()).toBe(['background-color','var(--red)'].toString())
     // })
 })
+
+// @components__all--not(--first-child)-margin-inline-start(20px)

@@ -27,11 +27,12 @@ const [s,c]=createCompilerObj(config.extend)
 statement.extend(config.extend);
 
 
-describe("Test Return statement",()=>{
+describe("Test Return statement",()=>{ 
 
      //StatementMaker.methods
      // console.log(statement.make('container'))
-     test('statement from obj',()=>{
+     //  
+      test('statement from obj',()=>{
          expect(statement.groupForJs('c-red').toString()).toBe({"color": "red"}.toString());
      })
      test('statement from group inline-group [acss,acss]',()=>{
@@ -53,7 +54,7 @@ describe("Test Return statement",()=>{
      })
 
      test("Return statement &",()=>{
-         expect(statement.make('--is(_html[class~=dark])&-bgc-red')).toBe(' :is( html[class~=\"dark\"]) .--is\\(_html\\[class\\~\\=dark\\]\\)\\&-bgc-red{background-color:red}')
+         expect(statement.make('--is(_html[class~=dark])&-bgc-red')).toBe(':is( html[class~=\"dark\"]) .--is\\(_html\\[class\\~\\=dark\\]\\)\\&-bgc-red{background-color:red}')
      })
      test("Return statement &",()=>{
          expect(statement.make('__.error&-bgc-red')).toBe(' .error  > .__\\.error\\&-bgc-red{background-color:red}')

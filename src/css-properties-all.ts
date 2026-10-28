@@ -941,7 +941,7 @@ const cssProps:{
     alias:'cont',
     type:'d',
     compiler:content,
-    values:['normal:nl','none:n','open-quote:oq','close-quote:cq','no-open-quote:noq','no-close-quote:ncq'],
+    values:['"":empty','normal:nl','none:n','open-quote:oq','close-quote:cq','no-open-quote:noq','no-close-quote:ncq'],
 },
 'content-visibility':{
     alias:'cv',
@@ -988,7 +988,7 @@ const cssProps:{
     alias:'d',
     type:'s',
     // compiler:'',
-    values:['block:b','compact:cp','container:c','flex:f','grid:g', 'inline:i','inline-block:ib',
+    values:['block:b','compact:cp','container:c','contents:cont','flex:f','grid:g', 'inline:i','inline-block:ib',
   'inline-flex:if','inline-grid:ig', 'inline-table:it',
   'list-item:li','none:n','run-in:ri','table:t','table-caption:tcap','table-cell:tcl','table-column:tc',
   'table-column-group:tcg','table-footer-group:tfg','table-header-group:thg','table-row:tr','table-row-group:trg'],
@@ -2359,7 +2359,7 @@ const cssProps:{
     alias:'sbw',
     type:'d',
     compiler:length,
-    values:[''],
+    values:['none:n'],
 },
 'shape-image-threshold':{
     alias:'sit',
@@ -3047,6 +3047,12 @@ const cssProps:{
 },
 
 // ---------- Anchor positioning ----------
+'position-try':{
+    alias:'',
+    type:'d',
+    compiler:(value:string)=>value.replace(/^-/,'').replace(/__/g,', ').replace(/_/g,' '),
+    // values:['none:n','flip-block:fb','flip-inline:fi','flip-start:fs'],
+},
 'position-try-fallbacks':{
     // position-try-fallbacks-flip-block__flip-inline   ->  flip-block, flip-inline
     // position-try-fallbacks-flip-block_flip-inline    ->  flip-block flip-inline

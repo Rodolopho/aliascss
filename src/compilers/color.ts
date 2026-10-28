@@ -44,7 +44,7 @@ export default function color(color: string, custom: { [key: string]: { [key: st
     // custom-color try replacing - 
 
     if (custom.colors.hasOwnProperty(color.replace(/-/g,''))){
-        if(alpha!==null) return `oklch(from ${color.replace(/-/g,'')} l c h/${alpha} )`
+        if(alpha!==null) return `oklch(from ${custom.colors[color.replace(/-/g,'')]} l c h/${alpha} )`
 
       return custom.colors[color.replace(/-/g,'')];
 
@@ -52,9 +52,9 @@ export default function color(color: string, custom: { [key: string]: { [key: st
   }
  
   // hexadecimal =+ alpha 00-ff
-  if (/^[0-9a-fA-F]{3,8}$/.test(color)) {
-        if(alpha!==null) return `oklch(from #${color} l c h/${alpha} )`  
-    return `#${color}`;
+  if (/^[#]?[0-9a-fA-F]{3,8}$/.test(color)) {
+        if(alpha!==null) return `oklch(from #${color.replace("#",'')} l c h/${alpha} )`  
+    return `#${color.replace("#",'')}`;
     // Name
   } else if (/^[a-zA-Z]+$/.test(color)) {
       if(alpha!==null) return `oklch(from ${color} l c h/${alpha} )`
@@ -104,7 +104,7 @@ export default function color(color: string, custom: { [key: string]: { [key: st
 
 
   }else if(/^p3-/.test(color)){
-    if(color.replace(/p3/,'').match(/^--/)) return `color(display-p3 (var(${color.replace(/p3/,'')}))`
+    if(color.replace(/p3/,'').match(/^--/)) return `color(display-p3 var(${color.replace(/p3/,'')})`
     return replaceLast(`color(display-p3 ${color.replace(/p3/,'').replace(/^-/,'').replace(/-/g,' ').replace('d', '.')
           .replace(/([0-9])p/g, '$1%')})`, 4," "," / ");
   } else {

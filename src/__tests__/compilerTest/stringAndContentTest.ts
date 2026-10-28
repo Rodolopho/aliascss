@@ -1,4 +1,5 @@
 import content, {string } from '../../compilers/stringAndContent';
+import {describe, test, expect} from '@jest/globals';
 
 describe("String test",()=>{
     test("String test",()=>{
@@ -25,7 +26,7 @@ describe(" Content Test",()=>{
          expect(content("_0034")).toBe('"\\0034"')
     })
      test("content css entities test",()=>{
-         expect(content("_0034_0035")).toBe('"\\0034 \\0035"')
+         expect(content("_0034_0035")).toBe('"\\0034\\0035"')
     })
     
 })

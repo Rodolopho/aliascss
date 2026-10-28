@@ -105,11 +105,11 @@ const alias: { [key: string]: string } = {
   left: 'left',
 
   'top-left': 'top left',
-  'top-right': 'top rigth',
+  'top-right': 'top right',
   'bottom-right': 'bottom right',
   'bottom-left': 'bottom left',
   'left-top': 'left top',
-  'right-top': 'rigth top',
+  'right-top': 'right top',
   'right-bottom': 'right bottom',
   'left-bottom': 'left bottom',
 
@@ -118,7 +118,7 @@ const alias: { [key: string]: string } = {
   br: 'bottom right',
   bl: 'bottom left',
   lt: 'left top',
-  rt: 'rigth top',
+  rt: 'right top',
   rb: 'right bottom',
   lb: 'left bottom',
 
