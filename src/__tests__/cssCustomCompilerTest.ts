@@ -16,11 +16,11 @@ describe('Custom Compiler Test',()=>{
          expect(c('(red,blue,orange)',{})).toBe('color:red;background-color:blue;border-color:orange;')
          expect(c('(,--red,orange)',{})).toBe('background-color:var(--red);border-color:orange;')
     })
-    test('theme',()=>{
+    test('Theme',()=>{
          expect(c2('(color,--red,orange)',{})).toBe('color:light-dark(var(--red),orange)')
     })
     test('x-col',()=>{
-         expect(col('-200px',{})).toBe('--x-col-width:200px;padding-left:calc(var(--x-row-gap,16px) * 0.5);padding-right:calc(var(--x-row-gap,16px) * 0.5);box-sizing:border-box;flex:0 0 var(--x-col-width,200px);max-width:var(--x-col-width,200px);')
+         expect(col('-200px',{})).toBe('flex:0 0 200px;max-width:100%;min-width:0;box-sizing:border-box;')
     })
      test('Space',()=>{
          expect(Space('(10px,20px,30px)',{})).toBe('padding:10px;margin:20px;gap:30px;')

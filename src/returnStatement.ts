@@ -11,7 +11,6 @@ import {createCompilerObj, extractProperty} from "./utils/createCompilerObj.js";
 import config from "./config.js";
 import cssProps from "./css-properties-all.js";
 import { staticClassNamesAlias } from "./static/staticClassNamesAlias.js";
-import postcss from "postcss";
 import { splitByCommaOutsideParens, matchTrailingGroup, splitTopLevel, joinGroupItem } from "./utils/helper.js";
 import cssCustomCompilers from "./custom-css-compilers.js";
 // import customGroups from './prebuild.js';
@@ -23,6 +22,67 @@ const AS_EXPORT = new RegExp(
             `--as-(?<names>${NAME}|\\[${NAME}(?:,${NAME})*\\])$`
             );
 
+// Built once per prefix value instead of on every class
+let prefixCache: { prefix: string, re: RegExp } | null = null;
+const prefixRegex = (prefix: string) => {
+    if (!prefixCache || prefixCache.prefix !== prefix) {
+        prefixCache = { prefix, re: new RegExp('^' + prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '-') };
+    }
+    return prefixCache.re;
+};
+
+// Classes that clearly tried to be AliasCSS (used for warnings only)
+const ACSS_SYNTAX = /^[@_\[]|^--|--as-|\[.*\]$/;
+
+// Safety check for a generated statement before it is emitted.
+// A single bad statement must never damage the CSS that comes after it, so we reject:
+//   - unbalanced (), [], {}     → would swallow or close the following rules / layers
+//   - an unclosed quote         → the rest of the stylesheet becomes part of a string
+//   - "/*" outside quotes       → opens a comment that hides everything after it
+//   - "</style" anywhere        → ends an inline <style> tag in server-rendered HTML
+//   - no "property:value" in {} → empty or meaningless rule
+// Escaped characters (\( \[ \{ …) in selectors are skipped.
+// (postcss.parse checked only syntax too, but put the whole parser in the browser bundle.)
+export function isSafeCss(css: string): boolean {
+    if (/<\/style/i.test(css)) return false;
+    const stack: string[] = [];
+    const pairs: { [k: string]: string } = { ')': '(', ']': '[', '}': '{' };
+    let quote = '';
+    for (let i = 0; i < css.length; i++) {
+        const c = css[i];
+        if (c === '\\') { i++; continue; }
+        if (quote) {
+            if (c === quote) quote = '';
+            else if (c === '\n') return false;            // CSS strings can't span lines
+            continue;
+        }
+        if (c === '"' || c === "'") { quote = c; continue; }
+        if (c === '/' && css[i + 1] === '*') return false;
+        if (c === '(' || c === '[' || c === '{') stack.push(c);
+        else if (c in pairs && stack.pop() !== pairs[c]) return false;
+    }
+    return !quote && stack.length === 0 && /\{[^{}]*:[^{}]*\}/.test(css);
+}
+
+
+// ---- Authoring warnings (the CSS is still emitted; these point at likely mistakes) ----
+
+// "+" or "-" without spaces inside calc()/min()/max()/clamp(): calc(100%-32px) is invalid CSS.
+// var(...) is removed first so names like --space-2-5 don't trigger it.
+const CALC_FN = /\b(?:calc|min|max|clamp)\(/;
+const NO_SPACE_MATH = /(?:\d(?:%|[a-z]+)?|\))[+-](?=[\d.(]|var\b)/i;
+function calcSpacingProblem(declaration: string): boolean {
+    if (!CALC_FN.test(declaration)) return false;
+    let d = declaration;
+    let prev = '';
+    while (d !== prev) { prev = d; d = d.replace(/var\([^()]*\)/g, '0'); }  // innermost var() first, kept as a number
+    return NO_SPACE_MATH.test(d);
+}
+
+// A pseudo-class after these pseudo-elements never matches (::before:hover).
+// Not included on purpose: ::file-selector-button, ::-webkit-scrollbar*, ::part() — those allow it.
+const PSEUDO_ELEMENT_THEN_CLASS =
+    /::(?:before|after|placeholder|marker|selection|first-line|first-letter|backdrop)(?=:[a-z])/;
 
 export const compiler:{
     make:(a:string,b?:string,c?:boolean)=>string,
@@ -73,13 +133,10 @@ export const compiler:{
         }
         // Budle atomice class name in new 
         
-        if(AS_EXPORT.test(className)){
-            const asMatch=className.match(AS_EXPORT)??[null,null];
-            if(asMatch[0] && asMatch[1]){
-                return this.group(className.replace(asMatch[0],''),asMatch[1]);
-            }
-                
-            }
+        const asMatch = className.match(AS_EXPORT);
+        if (asMatch?.groups?.names) {
+            return this.group(className.slice(0, asMatch.index), asMatch.groups.names);
+        }
 
         
         let unPrefixedClassName=className;
@@ -104,12 +161,11 @@ export const compiler:{
         }
         // EONEW
         let beforeClassNameSelector='';
-        if(this.prefix && !className.match(new RegExp('^'+this.prefix+"[-]"))){
-            return null;
-            
-        }else if(this.prefix){
-            unPrefixedClassName=className.replace(new RegExp('^'+this.prefix+"[-]"),'');
-        } 
+        if (this.prefix) {
+            const re = prefixRegex(this.prefix);
+            if (!re.test(className)) return null;
+            unPrefixedClassName = className.replace(re, '');
+        }
 
         if(!this.mediaTest) this.mediaTest=createRegexForMedia(this.mediaSelector);
 
@@ -192,6 +248,15 @@ export const compiler:{
 
         if(result){
             let stm='';
+            if (bool !== true) {
+                const shown = as ? `${as} (${className})` : className;
+                if (calcSpacingProblem(result)) {
+                    console.warn(`AliasCSS: "${shown}": "+" and "-" need spaces in calc(), write _-_ e.g. calc(100%_-_32px)`);
+                }
+                if (PSEUDO_ELEMENT_THEN_CLASS.test(elementAndPseudo)) {
+                    console.warn(`AliasCSS: "${shown}": "${elementAndPseudo.trim()}" never matches; put the state first, e.g. --hover--before`);
+                }
+            }
             className=(as?as:className).replace(/([$.&%=\]\[@~,:*#+\(\)\/^/</>\\|])/g,'\\$1');
             if(bool===true) return result;
             this.cache.propertyAndValue[pnv]=result;
@@ -215,15 +280,15 @@ export const compiler:{
             }else{
                 stm= `${beforeClassNameSelector}.${className}${elementAndPseudo}{${result}${important}}`;
             }
-            try {
-                postcss.parse(stm);
-                return stm;
-            } catch (error) {
-                console.log('Not a Valid CSS Statement, PostCSS Parse:',stm);
-            }
+            if (isSafeCss(stm)) return stm;
+            console.warn(`AliasCSS: "${as ? as : className}" produced invalid CSS:`, stm);
 
         }else{
-            console.log(`Unable to process ${className} [media:${mediaEX},pseudoSelector:${elementAndPseudo},imp:${important}]`)
+        const looksLikeAcss = ACSS_SYNTAX.test(className) || !!extractProperty(pnv, this.cssProps);
+        if (!this.groupDepth && (looksLikeAcss || config.debug)) {
+            console.warn(`AliasCSS: can't compile "${className}"`);
+        }
+            // console.log(`Unable to process ${className} [media:${mediaEX},pseudoSelector:${elementAndPseudo},imp:${important}]`)
         }
 
     },
@@ -371,12 +436,8 @@ export const compiler:{
             }else{
                 stm= `${beforeClassNameSelector}.${className}${elementAndPseudo}{${result}${important}}`;
             }
-            try {
-                postcss.parse(stm);
-                return stm;
-            } catch (error) {
-                console.log('Not a Valid CSS Statement, PostCSS Parse:',stm);
-            }
+            if (isSafeCss(stm)) return stm;
+            console.log('Not a Valid CSS Statement:', stm);
 
         }else{
             console.log(`Unable to process ${className} [media:${mediaEX},pseudoSelector:${elementAndPseudo},imp:${important}]`)
@@ -390,13 +451,23 @@ export const compiler:{
     // },
 
     group(str:string, as:string){
-        
         let statement='';
-        [...str.trim().split(/\s+/)].forEach((e)=>{
-            const getEachClassNameCompiled=this.make(e,as);
-            if(getEachClassNameCompiled) statement += getEachClassNameCompiled + ' \n';
-        })
-
+        const failed: string[] = [];
+        this.groupDepth = (this.groupDepth || 0) + 1;
+        try {
+            [...str.trim().split(/\s+/)].forEach((e)=>{
+                if (!e) return;
+                const getEachClassNameCompiled=this.make(e,as);
+                if(getEachClassNameCompiled) statement += getEachClassNameCompiled + ' \n';
+                else failed.push(e);
+            });
+        } finally {
+            this.groupDepth--;
+        }
+        // Items inside a group or statement are always meant as AliasCSS, so always report them
+        if (failed.length) {
+            console.warn(`AliasCSS: in "${as}", could not compile: ${failed.join(', ')}`);
+        }
         return statement;
     },
     groupMulti(str:string, as:string){
@@ -518,4 +589,3 @@ type Property = {
 
 // compiler.staticClassNames={...helper().generateStaticClassNames(compiler.cssProps,config['css-global-values'])};
 // compiler.addCustom('color',customColors)
-

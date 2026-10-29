@@ -1,6 +1,7 @@
 const config:{
 
     prefix:string|null,
+    debug:boolean,
     matchExtractorFunction:RegExp|null,
     matchRegExp:RegExp,
     asRegExpMatcher:RegExp,
@@ -25,6 +26,7 @@ const config:{
 }={ 
     prefix:null,
     useColon:false,
+    debug:true,
     ignore:[],
     layers:['reset','base','theme','components','utilities','xs','sm','md','lg','xl','xxl'],
     

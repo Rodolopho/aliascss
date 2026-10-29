@@ -11,11 +11,15 @@ describe('Element Selector',()=>{
     test('Element Selector multi __',()=>{
         expect(element.process('__div__p_a--hover-bg-red')).toEqual(['--hover-bg-red',' > div > p a'])
     })
-    test('Element Selector class ',()=>{
-        expect(element.process('__dotClass__p_a--hover-bg-red')).toEqual(['--hover-bg-red',' > .dotClass > p a'])
-    })
+  
 
     test('Element Selector class ',()=>{
         expect(element.process('__.class__p_a--hover-bg-red')).toEqual(['--hover-bg-red',' > .class > p a'])
+    })
+    test('Element Selector class with bracket ',()=>{
+        expect(element.process('__.(class-red.is-active)__p_a--hover-bg-red')).toEqual(['--hover-bg-red',' > .class-red.is-active > p a'])
+    })
+     test('Element Selector class with bracket ',()=>{
+        expect(element.process('__.(error)_div-bgc-red')).toEqual(['-bgc-red',' > .error div'])
     })
 })

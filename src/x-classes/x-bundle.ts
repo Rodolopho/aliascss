@@ -9,6 +9,7 @@ import moreComponents from "./x-comps.js";
 import layout from "./x-layout-components.js";
 import menuComponents from "./x-menu.js";
 import absoluteComponents from "./x-helper-components.js";
+import xRowCol from "./x-row-col.js";
 const xComponents={
     ...components,
     ...formComponents,
@@ -18,6 +19,7 @@ const xComponents={
     ...tableComponents,
     ...layout,
     ...menuComponents,
-    ...absoluteComponents
+    ...absoluteComponents,
+    ...xRowCol
 }
 export default xComponents

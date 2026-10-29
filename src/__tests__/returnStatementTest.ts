@@ -1,4 +1,4 @@
-import {compiler as statement} from '../returnStatement';
+import {compiler as statement} from '../returnStatement-bk-291026';
 import { createCompilerObj } from '../utils/createCompilerObj';
 import { describe, test, expect } from '@jest/globals';
 const config={
@@ -59,6 +59,8 @@ describe("Test Return statement",()=>{
      test("Return statement &",()=>{
          expect(statement.make('__.error&-bgc-red')).toBe(' .error  > .__\\.error\\&-bgc-red{background-color:red}')
      })
+
+     
      //----------------
     test("Return statement",()=>{
          expect(statement.make('bgc-primary600')).toBe('.bgc-primary600{background-color:var(--primary600,#7F56D9)}')
@@ -147,4 +149,11 @@ background:var(--primary-button);
     
 //     ----New 
     
+    test("Return statement &",()=>{
+         expect(statement.make('__.(error)-bgc-red')).toBe('.__\\.\\(error\\)-bgc-red > .error{background-color:red}')
+     })
+      test("Return statement &",()=>{
+         expect(statement.make('__.(check.error-new)&-bgc-red')).toBe(' .check.error-new  > .__\\.\\(check\\.error-new\\)\\&-bgc-red{background-color:red}')
+     })
+     
 })

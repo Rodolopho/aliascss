@@ -55,7 +55,7 @@ const components = {
 
   'x-card-elevated':{
     type:'statement',
-    statement:`--x-card-border-color:transparent --x-card-shadow:(0_1px_3px_rgb(16_24_40_/_0.1),0_1px_2px_rgb(16_24_40_/_0.06))`
+    statement:`--x-card-border-color:(light-dark(transparent,rgb(255_255_255_/_0.08))) --x-card-shadow:(0_1px_3px_rgb(16_24_40_/_0.1),0_1px_2px_rgb(16_24_40_/_0.06))`
   },
   'x-card-flat':{
     type:'statement',
