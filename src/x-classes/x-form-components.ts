@@ -66,6 +66,7 @@ const formComponents = {
       @components[d-inline-flex,aic,jcc,g-8px,box-sizing-border-box,h--x-form-height:40px,padding-inline--x-button-padding:16px,br--x-form-radius:8px,border-width-1px,border-style-solid,border-color--x-button-border-color:transparent,bgc--x-button-bg:accentRA1000,c--x-button-color:white,fs--x-button-font-size:15px,fw-600,lh-1,white-space-nowrap,user-select-none,cursor-pointer,transition-property-background-color__border-color__color__transform,transition-duration-0.15s]
       @components--enabled--hover-bgc--x-button-hover-bg:accentRA1100
       @components--enabled--active-tf-scale-0.98
+      @components__svg-flex-shrink-0
       ${focusVisible}
       @components--disabled[o-0.5,cursor-not-allowed]
       @components-[aria-disabled=true][o-0.5,cursor-not-allowed,pointer-events-none]
@@ -94,7 +95,7 @@ const formComponents = {
   'x-button-icon':{
     // square icon-only button: <button class="x-button x-button-icon" aria-label="Close">…</button>
     type:'statement',
-    statement:`--x-button-padding:0px w--x-form-height:40px`
+    statement:`--x-button-padding:0px @components-[class][padding-inline-0,w--x-form-height:40px,flex-shrink-0]`
   },
 
   // ---------------- Text fields ----------------

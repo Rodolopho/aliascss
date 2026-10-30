@@ -1,4 +1,4 @@
-import pseudoE from "../../prefix/pseudoSelectorNew";
+import pseudoE from "../../prefix/pseudoSelectorNew.js";
 import {describe, test, expect} from '@jest/globals';
 
 describe('Pseudo Selector',()=>{

@@ -1,9 +1,9 @@
 /// <reference types="jest" />
-import color from '../../compilers/color'
-import { customColors } from '../../static/customColors';
-import { customColorsRa as c2 } from '../../static/customColorsRA';
+import color from '../../compilers/color.js'
+import { customColors } from '../../static/customColors.js';
+import { customColorsRa as c2 } from '../../static/customColorsRA.js';
 //import { customColors as c2 } from '../../static/customColors2';
-import { customColorsRadixUi as c3} from '../../static/customColorsRadix';
+import { customColorsRadixUi as c3} from '../../static/customColorsRadix.js';
 describe('Color Compiler Test',()=>{
     test('Color by name',()=>{
          expect(color('--bg-color',{colors:{...customColors,...c2,...c3}})).toBe('var(--bg-color)');

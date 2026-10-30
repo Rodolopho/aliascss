@@ -1,6 +1,6 @@
 import {describe, test, expect} from '@jest/globals';
 
-import cssCustomCompilers from '../custom-css-compilers';
+import cssCustomCompilers from '../custom-css-compilers.js';
 // import { customStaticClassNames } from "./static/customStaticClassNames.js";
 const c=cssCustomCompilers['Color'].compiler|| function(){};
 const Space=cssCustomCompilers['Space'].compiler|| function(){};

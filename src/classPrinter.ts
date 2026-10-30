@@ -1,4 +1,4 @@
-import { compiler as statementMaker} from './returnStatement.js';
+import { compiler as statementMaker} from './returnStatement-bk-291026.js';
 import config from './config.js';
 import { splitByCommaOutsideParens} from './utils/helper.js';
 // import mapRawAttributeNames from './utils/browser-helper.js';
@@ -26,8 +26,10 @@ export let classPrinter: ClassPrinter = {
     styleTag.id = 'styleAlias';
     document.getElementsByTagName('head')[0].appendChild(styleTag);
     // initialize @layer for reset, base, theme, components and utilities
+    // [hidden] must win over any class that sets display (x-stack, d-flex…). !important in the
+    // first layer beats every later layer and unlayered CSS; until-found keeps its own behaviour.
     const initLayer = document.createTextNode(
-      `@layer ${config.layers.join(', ')};`
+      `@layer ${config.layers.join(', ')};\n@layer reset{[hidden]:not([hidden="until-found"]){display:none!important}}`
     );
     styleTag.appendChild(initLayer);
     this.styleTag = styleTag;

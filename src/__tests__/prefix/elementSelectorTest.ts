@@ -1,4 +1,4 @@
-import element from '../../prefix/element-selector'
+import element from '../../prefix/element-selector.js'
 
 describe('Element Selector',()=>{
     test('Element Selector __',()=>{

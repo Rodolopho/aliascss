@@ -1,4 +1,4 @@
-import length ,{ lenByNumPer}from '../../compilers/length';
+import length ,{ lenByNumPer}from '../../compilers/length.js';
 
 describe('Length',()=>{
     test('Length positive',()=>{

@@ -2,8 +2,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import fg from 'fast-glob';
 
-import extractClassNamesFromFile from '../../node/extractClassNamesFromFile'
-import config from '../../config'
+import extractClassNamesFromFile from '../../node/extractClassNamesFromFile.js'
+import config from '../../config.js'
 
 // console.log(fg.sync('./src/**/*.*'));
 describe("Test node",()=>{

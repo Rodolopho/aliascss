@@ -1,5 +1,5 @@
 
-import {repeat} from '../../utils/cssFunc'
+import {repeat} from '../../utils/cssFunc.js'
 describe("CSS Function ",()=>{
     test('repeat()',()=>{
          expect(repeat('repeat-auto-fill-20px-30px')).toBe('repeat(auto-fill, 20px 30px)');

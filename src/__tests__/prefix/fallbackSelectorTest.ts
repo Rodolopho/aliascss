@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-import fallbackSelector from '../../prefix/fallback-selector';
+import fallbackSelector from '../../prefix/fallback-selector.js';
 describe('Fallback Selector Test',()=>{
     test('Fallback Selector ',()=>{
         expect(fallbackSelector.process('@selector(.class-name)-bgc-red')).toEqual(['-bgc-red',".class-name"])

@@ -73,8 +73,7 @@ const CALC_FN = /\b(?:calc|min|max|clamp)\(/;
 const NO_SPACE_MATH = /(?:\d(?:%|[a-z]+)?|\))[+-](?=[\d.(]|var\b)/i;
 function calcSpacingProblem(declaration: string): boolean {
     if (!CALC_FN.test(declaration)) return false;
-    let d = declaration;
-    let prev = '';
+    let d = declaration; let prev = '';
     while (d !== prev) { prev = d; d = d.replace(/var\([^()]*\)/g, '0'); }  // innermost var() first, kept as a number
     return NO_SPACE_MATH.test(d);
 }
@@ -133,9 +132,12 @@ export const compiler:{
         }
         // Budle atomice class name in new 
         
+        // --as-name  or  --as-[name1,name2,…]: compile the group once per name
         const asMatch = className.match(AS_EXPORT);
         if (asMatch?.groups?.names) {
-            return this.group(className.slice(0, asMatch.index), asMatch.groups.names);
+            const body = className.slice(0, asMatch.index);
+            const names = asMatch.groups.names.replace(/^\[|\]$/g, '').split(',');
+            return names.map((name: string) => this.group(body, name)).join('');
         }
 
         
@@ -284,7 +286,8 @@ export const compiler:{
             console.warn(`AliasCSS: "${as ? as : className}" produced invalid CSS:`, stm);
 
         }else{
-        const looksLikeAcss = ACSS_SYNTAX.test(className) || !!extractProperty(pnv, this.cssProps);
+        // extractProperty returns [property, key] even when nothing matched, so test the property itself
+        const looksLikeAcss = ACSS_SYNTAX.test(className) || !!extractProperty(pnv, this.cssProps)[0];
         if (!this.groupDepth && (looksLikeAcss || config.debug)) {
             console.warn(`AliasCSS: can't compile "${className}"`);
         }

@@ -1,4 +1,4 @@
-import content, {string } from '../../compilers/stringAndContent';
+import content, {string } from '../../compilers/stringAndContent.js';
 import {describe, test, expect} from '@jest/globals';
 
 describe("String test",()=>{

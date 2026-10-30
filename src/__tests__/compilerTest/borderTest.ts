@@ -1,4 +1,4 @@
-import border from '../../compilers/border'
+import border from '../../compilers/border.js'
 
 describe('Border Test',()=>{
     test('Border style only',()=>{

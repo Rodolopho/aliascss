@@ -1,4 +1,4 @@
-import transform from '../../compilers/transform'
+import transform from '../../compilers/transform.js'
 
  describe("Transfom Compipler Test",()=>{
     test('transform compiler single',()=>{

@@ -1,5 +1,5 @@
 import extractClassNamesFromFile from "./extractClassNamesFromFile.js";
-import { compiler as statementMaker } from "../returnStatement-bk-291026.js";
+import { compiler as statementMaker } from "../returnStatement.js";
 import config from "../config.js";
 import fs from "fs";
 import fg from "fast-glob";
@@ -55,7 +55,7 @@ export async function globalCSSCompiler() {
 
     // 1. Layer declaration
     if (Array.isArray(init.layers) && init.layers.length > 0) {
-      basePreamble += `@layer ${init.layers.join(", ")};\n\n`;
+      basePreamble += `@layer ${init.layers.join(", ")};\n\n  @layer reset{[hidden]:not([hidden="until-found"]){display:none!important}}\n\n`;
       init.initializedLayer = true;
     }
 

@@ -1,11 +1,11 @@
 import {describe, test, expect} from '@jest/globals';
-import {createCompilerObj, extractProperty} from "../utils/createCompilerObj";
-import cssProps from '../css-properties-all';
-import cssCustomCompilers from "../custom-css-compilers";
-import getPropertyAndValue from '../returnPropertyAndValue'
-import config from "../config";
-import {customColors as customColors1} from '../static/customColors'
-import {customColors as customColors2} from '../static/customColors2'
+import {createCompilerObj, extractProperty} from "../utils/createCompilerObj.js";
+import cssProps from '../css-properties-all.js';
+import cssCustomCompilers from "../custom-css-compilers.js";
+import getPropertyAndValue from '../returnPropertyAndValue.js'
+import config from "../config.js";
+import {customColors as customColors1} from '../static/customColors.js'
+import {customColors as customColors2} from '../static/customColors2.js'
 
 const [ staticClassNames, compilerObj]=createCompilerObj({...cssCustomCompilers,...cssProps},config.globalValues);
 const customColors={...customColors1,...customColors2}
@@ -28,6 +28,9 @@ describe('Return property and value test',()=>{
     })
      test('define CSS Var token',()=>{
         expect(getPropertyAndValue('--gray-color:ccc/80%',compilerObj,staticClassNames,{colors:customColors},extractProperty)).toBe('--gray-color:oklch(from #ccc l c h/80% )')
+    })
+     test('define CSS Var token',()=>{
+        expect(getPropertyAndValue('--x-margin:-8px',compilerObj,staticClassNames,{colors:customColors},extractProperty)).toBe('--x-margin: -8px')
     })
     test('define CSS Var token',()=>{
         expect(getPropertyAndValue('--gray-color:--some-color/0.23',compilerObj,staticClassNames,{colors:customColors},extractProperty)).toBe('--gray-color:oklch(from var(--some-color) l c h/0.23 )')

@@ -11,5 +11,6 @@
   "include": ["src", "test.js", "bin"],
   "exclude": ["node_modules", "**/__tests__/*"],
  "esModuleInterop" : true
+ 
 }
 

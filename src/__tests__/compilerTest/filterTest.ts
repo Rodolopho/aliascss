@@ -1,4 +1,4 @@
-import filter from '../../compilers/filter'
+import filter from '../../compilers/filter.js'
 
 describe('Filter Test',()=>{
     test('Test filter function css-far ',()=>{

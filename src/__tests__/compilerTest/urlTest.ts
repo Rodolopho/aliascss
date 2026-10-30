@@ -1,13 +1,13 @@
-import url from '../../compilers/url'
+import url from '../../compilers/url.js'
 
 describe('Url test',()=>{
-    test('Url test css-var',()=>{
-         expect(url('-url--url-bg')).toBe('url(var(--url-bg))');
-    })
+//     test('Url test css-var',()=>{
+//          expect(url('-url--url-bg')).toBe('url(var(--url-bg))');
+//     })
 
-    test('Url test css-var multiple',()=>{
-         expect(url('-url--url-bg__--url2-bg')).toBe('url(var(--url-bg)),url(var(--url2-bg))');
-    })
+//     test('Url test css-var multiple: no css var inside url',()=>{
+//          expect(url('-url--url-bg__--url2-bg')).toBe('url(var(--url-bg)),url(var(--url2-bg))');
+//     })
 
     test('Url test with folder',()=>{
          expect(url('-url3-images-bg-card-png')).toBe("url('../../../images/bg/card.png')");

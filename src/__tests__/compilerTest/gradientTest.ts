@@ -1,4 +1,4 @@
-import gradient from '../../compilers/gradient'
+import gradient from '../../compilers/gradient.js'
 
 describe('Gradient Test',()=>{
     test('CSS-Var',()=>{
@@ -29,9 +29,12 @@ describe('Gradient Test',()=>{
      test('gradient as function with () raws css only replace _ by. " " ',()=>{
         expect(gradient('-radial-gradient(circle_at_20%_30%,rgba(127,86,217,0.45),transparent_65%)',{})).toEqual('radial-gradient(circle at 20% 30%,rgba(127,86,217,0.45),transparent 65%)')
     })
+    test('gradient as function with () raws css only replace _ by. " " ',()=>{
+        expect(gradient('-lg-145deg-bule/0.20-white/0.30_50p-red_50%',{})).toEqual('linear-gradient( 145deg,  oklch(from bule l c h/0.20 ), oklch(from white l c h/0.30 ) 50%, red 50% )')
+    })
 
     
 })
 
-let v=`radial-gradient(at 0% 30%, red 10px, yellow 30%, #1e90ff 50%)`
+// let v=`radial-gradient(at 0% 30%, red 10px, yellow 30%, #1e90ff 50%)`
 

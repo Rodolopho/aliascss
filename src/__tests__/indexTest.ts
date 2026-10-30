@@ -1,6 +1,6 @@
 import {describe, test, expect} from '@jest/globals';
 
-import { main, styleJSX, staticClassNames as sc, extend } from "../index";
+import { main, styleJSX, staticClassNames as sc, extend } from "../index.js";
 // import { customStaticClassNames } from "./static/customStaticClassNames.js";
 describe('Main Index Test',()=>{
     test('Index Test',()=>{

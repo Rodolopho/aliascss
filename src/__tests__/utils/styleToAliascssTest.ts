@@ -1,4 +1,4 @@
-import styleToAliascss, {process, processJSX} from '../../utils/stylesToAliascss'
+import styleToAliascss, {process, processJSX} from '../../utils/stylesToAliascss.js'
 
 describe('Convert Html To AliasCSS Style',()=>{
     test("Process ",()=>{

@@ -1,4 +1,4 @@
-import font from '../../compilers/font'
+import font from '../../compilers/font.js'
 
 describe('Font Test',()=>{
     test('Font Test',()=>{

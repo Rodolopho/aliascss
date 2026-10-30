@@ -1,4 +1,4 @@
-import clip from '../../compilers/clipPath'
+import clip from '../../compilers/clipPath.js'
 
 describe("Clip-path Test",()=>{
     test("Clip-path Test",()=>{

@@ -1,6 +1,6 @@
 
 import {describe, test, expect} from '@jest/globals';
-import extractPrefix from '../../prefix/extractPrefix'
+import extractPrefix from '../../prefix/extractPrefix.js'
 describe("Extract Prefix Test",()=>{
     test("Extract Prefix hover",()=>{
          expect(JSON.stringify(extractPrefix('--hover-bg-red'))).toBe(JSON.stringify([":hover",'-bg-red']));

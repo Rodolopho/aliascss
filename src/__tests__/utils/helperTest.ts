@@ -1,6 +1,6 @@
-import color from '../../compilers/color';
-import {customColors} from '../../static/customColors';
-import {cssVarWithDefault} from '../../utils/helper'
+import color from '../../compilers/color.js';
+import {customColors} from '../../static/customColors.js';
+import {cssVarWithDefault} from '../../utils/helper.js'
 describe("CSS VAR WITH DEFAULT",()=>{
     test('cssVar()',()=>{
     

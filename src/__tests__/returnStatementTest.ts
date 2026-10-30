@@ -1,5 +1,5 @@
-import {compiler as statement} from '../returnStatement-bk-291026';
-import { createCompilerObj } from '../utils/createCompilerObj';
+import {compiler as statement} from '../returnStatement.js';
+import { createCompilerObj } from '../utils/createCompilerObj.js';
 import { describe, test, expect } from '@jest/globals';
 const config={
     media:{

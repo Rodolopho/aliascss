@@ -1,6 +1,6 @@
 import {describe, test, expect} from '@jest/globals';
 
-import media, {createRegexForMedia} from '../../prefix/responsive'
+import media, {createRegexForMedia} from '../../prefix/responsive.js'
 
 describe("Media Test Create media Regex",()=>{
     test("Create Media Regex",()=>{

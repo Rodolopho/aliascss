@@ -1,5 +1,3 @@
-
-
 type Property = {
     alias?:string,
     property?: string,
@@ -11,7 +9,23 @@ type Property = {
 
 }
 
+/**
+ * A value written after ":" has no separator dash, but property compilers expect the value
+ * exactly as it follows the property in a normal class: "-8px" in m-8px (dash = separator),
+ * "--8px" in m--8px (negative). Put the separator back so ":-8px" compiles like m--8px.
+ * ":--8px" is accepted as negative too.
+ */
+const asClassValue = (value: string) => '-' + value.replace(/^--(?=[\d.])/, '-');
 
+/** Value clean-up used when no compiler handles the value (same rules as before, sign-safe). */
+const fallbackValue = (value: string) =>
+    asClassValue(value)
+        .replace(/[-]([-]?[\w])/g, ' $1')
+        .trimStart()                                   // drop the separator before keyword fixes below
+        .replace(/([\d])d([\d])/g, '$1.$2').replace(/([\d])p[\s]/g, "$1% ").replace(/([\d])p$/, "$1%").replace(/[\s]by[\s]/g, ' / ')
+        .replace(/auto flow/g, 'auto-flow')
+        .replace(/__/g, " ")
+        .replace(/[\s](mix|cmyk|set|gradient|bezier|content|shadow|rotate|dark|conic|linear|radial)/g, '-$1');
 
 /**
  * @param className : string
@@ -90,7 +104,7 @@ export  default function getPropertyAndValue(
                     let val=value.slice(value.indexOf(':')).replace(':','');
                     const cssVar=value.replace(val,'').replace(':','');
                     if(compiler && typeof compiler === 'function'){
-                        const v=compiler(val ,custom);
+                        const v=compiler(asClassValue(val) ,custom);
                         val=v?v:val;
                     }
                     return  bool?[property,"var("+cssVar + ','+ val+')']:property+": var("+cssVar + ','+ val+ ')';
@@ -108,21 +122,8 @@ export  default function getPropertyAndValue(
             }
             // Rest
 
-            if(compiler && typeof compiler === 'function'){
-                const v=compiler(value ,custom);
-                value=v?
-                v
-                :
-                value.replace(/[-]([-]?[\w])/g,' $1').replace(/([\d])d([\d])/g,'$1.$2').replace(/([\d])p[\s]/g,"$1% ").replace(/([\d])p$/,"$1%").replace(/[\s]by[\s]/g,' / ')
-                .replace(/auto flow/g,'auto-flow')
-                .replace(/__/g," ")
-                .replace(/[\s](mix|cmyk|set|gradient|bezier|content|shadow|rotate|dark|conic|linear|radial)/g,'-$1');
-            }else{
-                value=value.replace(/[-]([-]?[\w])/g,' $1').replace(/([\d])d([\d])/g,'$1.$2').replace(/([\d])p[\s]/g,"$1% ").replace(/([\d])p$/,"$1%").replace(/[\s]by[\s]/g,' / ')
-                .replace(/auto flow/g,'auto-flow')
-                .replace(/__/g," ")
-                .replace(/[\s](mix|cmyk|set|gradient|bezier|content|shadow|rotate|dark|conic|linear|radial)/g,'-$1');
-            }
+            const v = compiler && typeof compiler === 'function' ? compiler(asClassValue(value), custom) : null;
+            value = v ? v : fallbackValue(value);
             
             return bool?[property,value]:property+":"+value;
             
@@ -158,7 +159,7 @@ export  default function getPropertyAndValue(
                             return  bool?[prop,"var(--"+cssVar + ','+ value.replace(/([-+/*])([\d]|var\(|calc\()/g,' $1 $2')+')']: prop+": var(--"+cssVar + ','+ value.replace(/([-+/*])([\d]|var\(|calc\()/g,' $1 $2')+ ')';
                         }
                         if(property.hasOwnProperty('compiler') && typeof property.compiler === 'function'){
-                            const val=property.compiler(value ,custom);
+                            const val=property.compiler(asClassValue(value) ,custom);
                            value=val?val:value; 
                         }
                         return  bool?[prop,"var(--"+cssVar + ','+ value+')']: prop+": var(--"+cssVar + ','+ value+ ')';
@@ -231,7 +232,7 @@ export  default function getPropertyAndValue(
                     }
                     
                     if(property.hasOwnProperty('compiler') && typeof property.compiler === 'function'){
-                         const val=property.compiler(value ,custom);
+                         const val=property.compiler(asClassValue(value) ,custom);
                         value=val?val:value; 
                      }
                     return  bool?[prop,"var("+cssVar + ','+ value+')']: prop+": var("+cssVar + ','+ value+ ')';
@@ -259,20 +260,18 @@ export  default function getPropertyAndValue(
                     return bool?[prop,val]:prop+":"+val;
                 }else{
                     
-                    console.log(`${className}: '${propertyKey}' unable to compile value:${className.replace(propertyKey,'')} returning value as it is`)
-                    return bool?[prop,(valuePortion.replace(/^-/,''))?valuePortion.replace(/^-/,''):'initial'+`  /* ***Warning:Might not be Valid value *** */`]:prop+":"+(valuePortion.replace(/^-/,''))?valuePortion.replace(/^-/,''):'initial'+`  /* ***Warning:Might not be Valid value *** */`;
+                    const asWritten = valuePortion.replace(/^-/,'');
+                    console.warn(`AliasCSS: "${className}": couldn't compile the value "${asWritten}", used it as written`);
+                    const v = asWritten ? asWritten : 'initial  /* ***Warning:Might not be Valid value *** */';
+                    // (the old one-liner returned only the value: `prop + ":" + x ? x : …` parses as `(prop + ":" + x) ? x : …`)
+                    return bool ? [prop, v] : prop + ":" + v;
                 }
             }else{
-                console.log("No Compiler found for:" + className+" invalidating static className definition, add compiler function to get as it is value.");
                 // Saving Static Value 
                 // return bool?[prop,valuePortion.replace(/^-/,'')+`  /* ***Warning:Might not be Valid value *** */`]:prop+":"+valuePortion.replace(/^-/,'')+`  /* ***Warning:Might not be Valid value *** */`;
             }
-        }else{
-            console.log(`${className}: is not valid AliasCSS class name, property definition not found`);
         }
+        // Not an AliasCSS class (e.g. a plain "card-title"): stay quiet, compiler.ts decides whether to warn
     
     return bool?[null,null]:null;
 }
-
-
- 

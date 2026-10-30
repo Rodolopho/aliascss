@@ -1,4 +1,4 @@
-import transition from '../../compilers/transition'
+import transition from '../../compilers/transition.js'
 describe('Transition Test',()=>{
     test('transition Test',()=>{
          expect(transition('-margin-0d35s-eio')).toBe('margin 0.35s ease-in-out');

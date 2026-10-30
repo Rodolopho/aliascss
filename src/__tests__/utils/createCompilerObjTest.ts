@@ -1,5 +1,5 @@
- import Creator ,{staticValueCompiler, generateStaticClassNames, createCompilerObj} from '../../utils/createCompilerObj'
- import config from '../../config'
+ import Creator ,{staticValueCompiler, generateStaticClassNames, createCompilerObj} from '../../utils/createCompilerObj.js'
+ import config from '../../config.js'
 
  const compiler={
         'background-origin':{

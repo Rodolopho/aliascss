@@ -1,4 +1,4 @@
-import shadow from '../../compilers/shadow'
+import shadow from '../../compilers/shadow.js'
 describe("Shadow Test",()=>{
     test('Shadow color first',()=>{
          expect(shadow('inset-red-10px-0-10px-10px',{colors:{}})).toBe('inset 10px 0px 10px 10px red')

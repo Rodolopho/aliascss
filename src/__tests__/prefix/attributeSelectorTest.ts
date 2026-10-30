@@ -1,5 +1,6 @@
 /// <reference types="jest" />
-import attribute from '../../prefix/attribute-selector'
+import { describe, test, expect } from '@jest/globals'
+import attribute from '../../prefix/attribute-selector.js'
 describe('Attribute Selector Test',()=>{
     test('Attribute Selector ',()=>{
         expect(attribute.process('[data]-bgc-red')).toEqual(['-bgc-red',"[data]"])

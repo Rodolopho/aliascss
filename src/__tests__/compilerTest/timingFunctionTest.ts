@@ -1,4 +1,4 @@
-import timingFunction from '../../compilers/timingFunction';
+import timingFunction from '../../compilers/timingFunction.js';
 describe('Timing Function',()=>{
     test('Timing Function static',(()=>{
              expect(timingFunction('-eio',{})).toBe('ease-in-out')

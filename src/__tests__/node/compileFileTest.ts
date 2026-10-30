@@ -1,4 +1,4 @@
-import main ,{createCSSFileByFile,postify, watch} from '../../node/compileFile'
+import main ,{createCSSFileByFile,postify, watch} from '../../node/compileFile.js'
 import postcss from 'postcss';
 import postcssDiscardDuplicates from 'postcss-discard-duplicates';
 describe('Create CSS File By File',()=>{

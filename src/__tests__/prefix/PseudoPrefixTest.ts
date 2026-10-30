@@ -1,4 +1,4 @@
-import prefix, {createRegexForPseudo} from '../../prefix/PseudoPrefixNew'
+import prefix, {createRegexForPseudo} from '../../prefix/PseudoPrefixNew.js'
 const match=createRegexForPseudo(prefix);
 //console.log('--nth-child-2n-bgc-red'.match(match),match);
 describe("Pseudo Create Regex Test",()=>{
