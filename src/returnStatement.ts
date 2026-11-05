@@ -14,6 +14,7 @@ import { staticClassNamesAlias } from "./static/staticClassNamesAlias.js";
 import { splitByCommaOutsideParens, matchTrailingGroup, splitTopLevel, joinGroupItem } from "./utils/helper.js";
 import cssCustomCompilers from "./custom-css-compilers.js";
 // import customGroups from './prebuild.js';
+import postcss from "postcss";
 
 const [staticClassNamesWithAlias, cssPropsWithAlias]=createCompilerObj(cssProps,config.globalValues);
 const NAME = '[a-zA-Z_][\\w-]*(?:\\/[a-zA-Z_][\\w-]*)*';
@@ -282,8 +283,14 @@ export const compiler:{
             }else{
                 stm= `${beforeClassNameSelector}.${className}${elementAndPseudo}{${result}${important}}`;
             }
-            if (isSafeCss(stm)) return stm;
-            console.warn(`AliasCSS: "${as ? as : className}" produced invalid CSS:`, stm);
+            try {
+                postcss.parse(stm);
+                    return stm;
+                } catch (error) {
+                    console.log('Not a Valid CSS Statement, PostCSS Parse:',className," => ",stm);
+                }
+            // if (isSafeCss(stm)) return stm;
+            // console.warn(`AliasCSS: "${as ? as : className}" produced invalid CSS:`, stm);
 
         }else{
         // extractProperty returns [property, key] even when nothing matched, so test the property itself
@@ -439,8 +446,17 @@ export const compiler:{
             }else{
                 stm= `${beforeClassNameSelector}.${className}${elementAndPseudo}{${result}${important}}`;
             }
-            if (isSafeCss(stm)) return stm;
-            console.log('Not a Valid CSS Statement:', stm);
+
+            // Check if the generated statement is valid CSS using PostCSS parser
+            try {
+                postcss.parse(stm);
+                    return stm;
+                } catch (error) {
+                    console.log('Not a Valid CSS Statement, PostCSS Parse:',stm);
+                }
+
+            // if (isSafeCss(stm)) return stm;
+            // console.log('Not a Valid CSS Statement:', stm);
 
         }else{
             console.log(`Unable to process ${className} [media:${mediaEX},pseudoSelector:${elementAndPseudo},imp:${important}]`)

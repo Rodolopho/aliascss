@@ -113,24 +113,30 @@ export let classPrinter: ClassPrinter = {
           //       //  return true;
           //     }
           //  }  
-           if( testRegExpKF.test(each.name)){
-            const key=each.name.replace(testRegExpKF,'');
-              let kfStatement='@keyframes '+ this.kfNames[key] +"{\n";
-              const returnPnV=(e:string[])=>e.map((i)=>statementMaker.make(i,undefined,true)).join(";");
-              const split=each.value.trim().split(/\s+/);
-              split.forEach((each:string) => {
-                try {
-                  const[at,pNv]=each.replace(/\]\[/,']-[').replace("-","=").split("=");
-                 // const result=returnPnV(pNv.replace(/^\[|\]$/g,'').split(','));
-                  const result=returnPnV(splitByCommaOutsideParens(pNv.replace(/^\[|\]$/g,'')));
-                  kfStatement+=` ${at.replace('@','').replace(/:/g,',').replace(/,/g,"%,").replace(/[\[|\]]/g,'')}% {${result?result:''}}`
-                } catch (error) {
-                  console.log('invalid Entry for AliasCSS keyframes processor : '+each,error);
-                }
-                
-              });
-               this.appendToStyleTag(kfStatement+ "\n}");
-           }  
+          if (testRegExpKF.test(each.name)) {
+  const key = each.name.replace(testRegExpKF, '');          // already lower-case (HTML does that)
+  const name = this.kfNames[key] ?? key;
+  const doneKey = name + '\u0000' + each.value;
+  if (!this.doneKeyframes.has(doneKey)) {                   // add once, like doneGroups
+    this.doneKeyframes.add(doneKey);
+    const returnPnV = (e: string[]) => e.map((i) => statementMaker.make(i, undefined, true)).join(';');
+    let steps = '';
+    each.value.trim().split(/\s+/).forEach((step: string) => {
+      try {
+        // @0[…]  @0-[…]  @50%[…]  @[0,25,50][…]  @[0,25,50]-[…]
+        const m = step.match(/^@(\[[\d.,%]+\]|[\d.]+%?)-?(\[.*\])$/);
+        if (!m) throw new Error('expected @50[...] or @[0,50][...]');
+        const at = m[1].replace(/[\[\]%]/g, '');            // "0,25,50"
+        steps += ` ${at.split(',').map((s) => s + '%').join(',')} {${returnPnV(
+          splitByCommaOutsideParens(m[2].replace(/^\[|\]$/g, ''))
+        )}}`;
+      } catch (error) {
+        console.log('invalid Entry for AliasCSS keyframes processor : ' + step, error);
+      }
+    });
+    if (steps) this.appendToStyleTag('@keyframes ' + name + '{\n' + steps + '\n}');
+  }
+}  
              
         })
 

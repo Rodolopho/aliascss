@@ -4,6 +4,8 @@ export function repeat(data:string){
      if(data.match(/-repeat[(]/)){
         return data.replace(/^-/,'');
      }
+     // "." works like "d" and "%" like "p" (same rule as length/gradient)
+    data=data.replace(/(\d)\.(\d)/g,'$1d$2').replace(/%/g,'p');
     data=data.replace(/repeat/g,'===');
    const matchRegex=/===-([\d]+|auto-fill|auto-fit)-([a-z0-9-]+)/;
 

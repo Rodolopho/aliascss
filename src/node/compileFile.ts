@@ -156,15 +156,34 @@ export function groupStatement(name: string, classNames: string, statementMaker:
   return statementMaker.group(classNames, name) + "\n";
 }
 
+// export function keyframesStatement(name: string, timeLine: string, statementMaker: { make: (a: string, b?: string | null, c?: boolean) => string }) {
+//   let kfStatement = "@keyframes " + name + "{\n";
+//   const returnPnV = (e: string[]) => e.map((i) => statementMaker.make(i, null, true)).join(";");
+//   const split = timeLine.split(/\s+/);
+//   split.forEach((each: string) => {
+//     try {
+//       const [at, pNv] = each.replace(/\]\[/, "]-[").replace("-", "=").split("=");
+//       kfStatement += ` ${at.replace("@", "").replace(/:/g, ",").replace(/,/g, "%,").replace(/[\[|\]]/g, "")}% {${returnPnV(
+//         splitByCommaOutsideParens(pNv.replace(/^\[|\]$/g, ""))
+//       )}}`;
+//     } catch (error) {
+//       console.error("Not a valid entry for AliasCSS keyframes processor : " + each, error);
+//     }
+//   });
+//   return kfStatement + "\n}\n";
+// }
 export function keyframesStatement(name: string, timeLine: string, statementMaker: { make: (a: string, b?: string | null, c?: boolean) => string }) {
   let kfStatement = "@keyframes " + name + "{\n";
   const returnPnV = (e: string[]) => e.map((i) => statementMaker.make(i, null, true)).join(";");
-  const split = timeLine.split(/\s+/);
+  const split = timeLine.trim().split(/\s+/);
   split.forEach((each: string) => {
     try {
-      const [at, pNv] = each.replace(/\]\[/, "]-[").replace("-", "=").split("=");
-      kfStatement += ` ${at.replace("@", "").replace(/:/g, ",").replace(/,/g, "%,").replace(/[\[|\]]/g, "")}% {${returnPnV(
-        splitByCommaOutsideParens(pNv.replace(/^\[|\]$/g, ""))
+      // @0[…]  @0-[…]  @[0,25,50][…]  @[0,25,50]-[…]
+      const m = each.match(/^@(\[[\d,\s%]+\]|[\d.]+)-?(\[.*\])$/);
+      if (!m) throw new Error("expected @50[...] or @[0,50][...]");
+      const at = m[1].replace(/[\[\]\s%]/g, "");          // "0,25,50"
+      kfStatement += ` ${at.split(",").map((s) => s + "%").join(",")} {${returnPnV(
+        splitByCommaOutsideParens(m[2].replace(/^\[|\]$/g, ""))
       )}}`;
     } catch (error) {
       console.error("Not a valid entry for AliasCSS keyframes processor : " + each, error);
@@ -199,13 +218,22 @@ export async function createCSSFileByFile(file: string, bool: boolean = false) {
 }
 
 export async function postify(file: string, plugin: any[], minify: boolean = false, sort: "mobile-first" | "desktop-first" = "mobile-first") {
-  if (!fs.existsSync(file)) return;
+  // Ensure the file exists before attempting to read/write
+if (!fs.existsSync(file)) return;
+
+try {
   const data = fs.readFileSync(file, "utf-8");
   const plugins = [...plugin, sortMediaQueries({ sort })];
-  if (minify) plugins.push(cssnano);
+
+  if (minify) {
+    plugins.push(cssnano);
+  }
 
   const result = await postcss(plugins).process(data, { from: undefined });
   fs.writeFileSync(file, result.css);
+} catch (error) {
+  console.error(`Failed to process CSS for ${file}:`, error);
+}
 }
 
 export function writeStatementToFile(file: string, content: string, from?: string) {

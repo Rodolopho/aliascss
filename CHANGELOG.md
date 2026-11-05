@@ -1,3 +1,21 @@
+## 1.5.2
+
+### Fixed
+- grid-column / grid-row: a negative number after "/" is kept (`gc-1/-1` → `grid-column: 1 / -1`; it compiled to `1 / 1`).
+- grid-template-columns / grid-auto-columns: decimal values compile correctly.
+- Keyframes (browser runtime): each @keyframes rule is written once, instead of again on every re-print.
+- Keyframes: names keep working when HTML lower-cases the attribute; the CLI lower-cases names to match.
+- Keyframes: a single stop accepts an optional dash and %, and empty rules are skipped.
+
+### Added
+- `w-var(--x-width)` and other `-var(…)` values are accepted (same as `w--x-width`).
+- `display-webkit-box`.
+- `cursor-grab` (and other cursor keywords that didn't compile).
+
+### Unchanged by design
+- Multi-stop keyframes use `@[0,25,50][…]` only; the colon form is not supported.
+- `--s-` and `--sb-` stay selector aliases, so variables must start with `--x-`.
+
 ## AliasCSS 1.5.1
 
 A reliability release: fewer surprises in the browser, quieter consoles and correct negative values everywhere.

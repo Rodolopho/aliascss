@@ -24,7 +24,13 @@ const mode=config.modes; // ['normal:ml','multiply:m','screen:s','overlay:o','da
 const remUnits=config.remUnits; // [`${1/4}rem:1`,`${2/4}rem:2`,`${3/4}rem:3`,`${4/4}rem:4`,`${5/4}rem:5`,`${6/4}rem:6`,`${7/4}rem:7`,`${8/4}rem:8`,`${9/4}rem:9`,`${10/4}rem:10`,];
 const remUnitsNegative=config.remUnitsNegative; // [`-${1/4}rem:-1`, `-${2/4}rem:-2`, `-${3/4}rem:-3`, `-${4/4}rem:-4`, `-${5/4}rem:-5`, `-${6/4}rem:-6`, `-${7/4}rem:-7`, `-${8/4}rem:-8`, `-${9/4}rem:-9`, `-${10/4}rem:-10`];
 
-
+const gridBy=(value:string)=>value
+  .replace(/--([\d])/g,'-Minus$1')
+  .replace(/\/-([\d])/g,'/Minus$1')   // "/-1" is always negative: "/" is not a dash separator
+  .replace(/^-/,'')
+  .replace(/-by-/g," / ")
+  .replace(/[-]?(span|[-]?[\d]+)[-]?/g,' $1 ')
+  .replace(/[-]?Minus[\s]*/g,'-');
 
 
 type Property = {
@@ -970,7 +976,7 @@ const cssProps:{
     alias:'cur',
     type:'',
     // compiler:'',
-    values:['alias:al','all-scroll:as','auto:a','cell:c','col-resize:cr','context-menu:cm','copy:cp',
+    values:['grab:gr:g','alias:al','all-scroll:as','auto:a','cell:c','col-resize:cr','context-menu:cm','copy:cp',
   'crosshair:ch','default:d','e-resize:er', 'ew-resize:ewr','help:h','move:mo','n-resize:nr','ne-resize:ner','nesw-resize:neswr',
   'no-drop:nd','none:n','not-allowed:na','ns-resize:nsr','nw-resize:nwr','nwse-resize:nwser',
   'pointer:p','progress:pr','row-resize:rr','s-resize:sr','se-resize:ser','sw-resize:swr',
@@ -1219,7 +1225,7 @@ const cssProps:{
     alias:'ga',
     type:'d',
     // compiler:lenByNumPer,
-    compiler:(value:string)=>value.replace(/--([\d])/g,'-Minus$1').replace(/^-/,'').replace(/-by-/g," / ").replace(/[-]?(span|[-]?[\d]+)[-]?/g,' $1 ').replace(/[-]?Minus[\s]*/g,'-'),
+    compiler:gridBy,
     values:[''],
 },
 'grid-auto-columns':{
@@ -1232,6 +1238,7 @@ const cssProps:{
         //  }
         //  if(/^minmax-/.text(value:string)){
             return value.replace(/[-]?(minmax)-(min-content|max-content|auto|\w+)-(min-content|max-content|auto|\w+)/g," $1($2 , $3 ) ")
+            .replace(/(\d)\.(\d)/g,'$1d$2').replace(/%/g,'p')
             .replace(/[-]?(fit-content)[-]([\w]+)/g, "$1( $2 ) ")
             .replace(/-([\d|a|a|f|m])/g,' $1')
             .replace(/([\d])d([\d])/g,'$1.$2')
@@ -1258,7 +1265,7 @@ const cssProps:{
         //  }
         //  if(/^minmax-/.text(value:string)){
             return value.replace(/[-]?(minmax)-(min-content|max-content|auto|\w+)-(min-content|max-content|auto|\w+)/g," $1($2 , $3 ) ")
-            .replace(/[-]?(fit-content)[-]([\w]+)/g, "$1( $2 ) ")
+            .replace(/(\d)\.(\d)/g,'$1d$2').replace(/%/g,'p').replace(/[-]?(fit-content)[-]([\w]+)/g, "$1( $2 ) ")
             .replace(/-([\d|a|a|f|m])/g,' $1')
             .replace(/([\d])d([\d])/g,'$1.$2')
             .replace(/([\d])p([\s])/g,"$1% ").replace(/p$/,"%");
@@ -1272,14 +1279,14 @@ const cssProps:{
     alias:'gc',
     type:'d',
     // compiler:lenByNumPer,
-    compiler:(value:string)=>value.replace(/--([\d])/g,'-Minus$1').replace(/^-/,'').replace(/-by-/g," / ").replace(/[-]?(span|[-]?[\d]+)[-]?/g,' $1 ').replace(/[-]?Minus[\s]*/g,'-'),
+    compiler:gridBy,
     values:[],
 },
 'grid-column-end':{
     alias:'gce',
     type:'d',
     // compiler:lenByNumPer,
-    compiler:(value:string)=>value.replace(/--([\d])/g,'-Minus$1').replace(/^-/,'').replace(/-by-/g," / ").replace(/[-]?(span|[-]?[\d]+)[-]?/g,' $1 ').replace(/[-]?Minus[\s]*/g,'-'),
+    compiler:gridBy,
   
     values:['auto'],
 },
@@ -1293,7 +1300,7 @@ const cssProps:{
     alias:'gcs',
     type:'d',
     // compiler:length,
-    compiler:(value:string)=>value.replace(/--([\d])/g,'-Minus$1').replace(/^-/,'').replace(/-by-/g," / ").replace(/[-]?(span|[-]?[\d]+)[-]?/g,' $1 ').replace(/[-]?Minus[\s]*/g,'-'),
+    compiler:gridBy,
   
 
     values:['auto:a'],
@@ -1308,7 +1315,7 @@ const cssProps:{
     alias:'gr',
     type:'d',
     // compiler:lenByNumPer,
-    compiler:(value:string)=>value.replace(/--([\d])/g,'-Minus$1').replace(/^-/,'').replace(/-by-/g," / ").replace(/[-]?(span|[-]?[\d]+)[-]?/g,' $1 ').replace(/[-]?Minus[\s]*/g,'-'),
+    compiler:gridBy,
 
     values:['auto:a','auto / auto:auto-auto'],
 },
@@ -1316,7 +1323,7 @@ const cssProps:{
     alias:'gre',
     type:'d',
     // compiler:lenByNumPer,
-    compiler:(value:string)=>value.replace(/--([\d])/g,'-Minus$1').replace(/^-/,'').replace(/-by-/g," / ").replace(/[-]?(span|[-]?[\d]+)[-]?/g,' $1 ').replace(/[-]?Minus[\s]*/g,'-'),
+    compiler:gridBy,
   
     values:['auto:a'],
 },
@@ -1330,7 +1337,7 @@ const cssProps:{
     alias:'grs',
     type:'d',
     // compiler:lenByNumPer,
-    compiler:(value:string)=>value.replace(/--([\d])/g,'-Minus$1').replace(/^-/,'').replace(/-by-/g," / ").replace(/[-]?(span|[-]?[\d]+)[-]?/g,' $1 ').replace(/[-]?Minus[\s]*/g,'-'),
+    compiler:gridBy,
   
     values:['auto:a'],
 },
