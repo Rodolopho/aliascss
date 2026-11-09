@@ -994,7 +994,7 @@ const cssProps:{
     alias:'d',
     type:'s',
     // compiler:'',
-    values:['block:b','compact:cp','container:c','contents:cont','flex:f','grid:g', 'inline:i','inline-block:ib',
+    values:['-webkit-box:webkit-box:wb:box','block:b','compact:cp','container:c','contents:cont','flex:f','grid:g', 'inline:i','inline-block:ib',
   'inline-flex:if','inline-grid:ig', 'inline-table:it',
   'list-item:li','none:n','run-in:ri','table:t','table-caption:tcap','table-cell:tcl','table-column:tc',
   'table-column-group:tcg','table-footer-group:tfg','table-header-group:thg','table-row:tr','table-row-group:trg'],
@@ -3174,7 +3174,31 @@ const cssProps:{
 },
 
 
-
+// ---------------some Custom Aliases compiler----------------
+'max-h':{
+    property:'max-height',
+    type:'d',
+    compiler:length,
+    values:['max-content:xc','min-content:mc','none:n','fit-content:fc'],
+},
+'min-h':{
+    property:'min-height',
+    type:'d',
+    compiler:length,
+    values:['max-content:xc','min-content:mc','none:n','fit-content:fc'],
+},
+'max-w':{
+    property:'max-width',
+    type:'d',
+    compiler:length,
+    values:['max-content:xc','min-content:mc','none:n','fit-content:fc'],
+},
+'min-w':{
+    property:'min-width',
+    type:'d',
+    compiler:length,
+    values:['max-content:xc','min-content:mc','none:n','fit-content:fc'],
+},
 
 }
 

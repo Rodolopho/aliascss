@@ -16,6 +16,7 @@ type Property = {
  * ":--8px" is accepted as negative too.
  */
 const asClassValue = (value: string) => '-' + value.replace(/^--(?=[\d.])/, '-');
+const calcValue=(value:string)=>value.replace(/([-+/*])([\d]|var\(|calc\()/g,' $1 $2').replace(/_/g,' ');
 
 /** Value clean-up used when no compiler handles the value (same rules as before, sign-safe). */
 const fallbackValue = (value: string) =>
@@ -49,6 +50,9 @@ export  default function getPropertyAndValue(
     if(staticClassNames.hasOwnProperty(className)){
         return staticClassNames[className];
     }
+   // Leading-dot decimals: ".5" → "0.5" (o-.5, m-.5rem, --x-o:.5, scale(.5)). 0.5 is the documented form.
+    // Only a dot after a non-word character changes, so "1.5", "0d5", "x.5" and "_.5" stay as written.
+    className = className.replace(/(^|[^\w.])\.(\d)/g, '$10.$2');
 
     // case 2  defining css-variable as className 
 
@@ -95,7 +99,8 @@ export  default function getPropertyAndValue(
                     //
             // case 1: CSS Variable inside css variable
             if(/^calc/.test(value)){
-                return bool?[property,value.replace(/([-+/*])([\d]|var\(|calc\()/g,' $1 $2')]:property+":"+value.replace(/([-+/*])([\d]|var\(|calc\()/g,' $1 $2');
+                const v=calcValue(value);
+                return bool?[property,v]:property+":"+v;
             }
 
         // case 2: CSS variable in side css variable
@@ -156,7 +161,7 @@ export  default function getPropertyAndValue(
                         let value=splits[1].slice(splits[1].indexOf(':')).replace(':','');
                         const cssVar=splits[1].replace(value,'').replace(':','');
                         if(/^calc\(/.test(value)){
-                            return  bool?[prop,"var(--"+cssVar + ','+ value.replace(/([-+/*])([\d]|var\(|calc\()/g,' $1 $2')+')']: prop+": var(--"+cssVar + ','+ value.replace(/([-+/*])([\d]|var\(|calc\()/g,' $1 $2')+ ')';
+                            return  bool?[prop,"var(--"+cssVar + ','+ calcValue(value)+')']: prop+": var(--"+cssVar + ','+ calcValue(value)+ ')';
                         }
                         if(property.hasOwnProperty('compiler') && typeof property.compiler === 'function'){
                             const val=property.compiler(asClassValue(value) ,custom);
@@ -194,12 +199,19 @@ export  default function getPropertyAndValue(
 
             }
 
-            // case 3: calc function
-            if (/^-calc\(/.test(valuePortion)) {
-                 return bool?[prop,valuePortion.replace(/^-/,'').replace(/([-+/*])([\d]|var\(|calc\()/g,' $1 $2')]:prop+":"+valuePortion.replace(/^-/,'').replace(/([-+/*])([\d]|var\(|calc\()/g,' $1 $2');
+            // case 3: rew var function
+            if (/^-var\(/.test(valuePortion)) {
+                 return bool?[prop,valuePortion.replace(/^-/,'')]:prop+":"+valuePortion.replace(/^-/,'');
             }
- 
-            // case 4: CSS variable without --var keyword
+
+            // case 4: calc function
+            if (/^-calc\(/.test(valuePortion)) {
+                const v=calcValue(valuePortion.replace(/^-/,''));
+                return bool?[prop,v]:prop+":"+v;
+                //  return bool?[prop,valuePortion.replace(/^-/,'').replace(/([-+/*])([\d]|var\(|calc\()/g,' $1 $2')]:prop+":"+valuePortion.replace(/^-/,'').replace(/([-+/*])([\d]|var\(|calc\()/g,' $1 $2');
+            }
+            
+            // case 5: CSS variable without --var keyword
             
            
             if(/^--[a-zA-Z]/.test(valuePortion)){
@@ -227,7 +239,7 @@ export  default function getPropertyAndValue(
 
                     //
                     if(/^calc\(/.test(value)){
-                        return  bool?[prop,"var("+cssVar + ','+ value.replace(/([-+/*])([\d]|var\(|calc\()/g,' $1 $2')+')']: prop+": var("+cssVar + ','+ value.replace(/([-+/*])([\d]|var\(|calc\()/g,' $1 $2')+ ')';
+                        return  bool?[prop,"var("+cssVar + ','+ calcValue(value)+')']: prop+": var("+cssVar + ','+ calcValue(value)+ ')';
 
                     }
                     
