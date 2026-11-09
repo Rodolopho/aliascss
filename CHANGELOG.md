@@ -1,3 +1,12 @@
+## 1.5.3
+
+### Fixed
+- Browser runtime: a page with a `keyframes-…` element threw "Cannot read properties of undefined (reading 'has')" and stopped styling every element after it (1.5.2 regression).
+- Decimals with a leading dot: `o-.5`, `m-.5rem`, `scale-.98`, `--x-o:.5` compile to `0.5`. Before, they compiled to a negative value or an empty rule. `0.5` stays the recommended form.
+- `w-var(--x-w)` and other `-var(…)` values compile (`width: var(--x-w)`), fallbacks included.
+
+### Added
+- `display-webkit-box` / `d-webkit-box`.
 ## 1.5.2
 
 ### Fixed

@@ -8,6 +8,7 @@ export let classPrinter: ClassPrinter = {
   invalidLists: new Set<string>(),   // was arrays + indexOf: O(n) per lookup
   classLists: new Set<string>(),
   doneGroups: new Set<string>(),     // class:name="…" groups already emitted
+  doneKeyframes: new Set<string>(),   // add this
   buffer: [] as string[],            // CSS waiting to be written
   flushQueued: false,
   styleTagExists: false,
