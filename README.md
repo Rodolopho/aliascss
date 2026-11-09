@@ -1,635 +1,490 @@
-# Introduction
+# AliasCSS
 
-**Welcome to Aliascss!**
+**Write CSS in your class names.** AliasCSS is a compiler that turns class names into native CSS. Each class is one CSS declaration, so if you know CSS, you already know AliasCSS.
 
-AliasCSS or in short acss, is a post css processor/compiler means it lets you first define classnames in your html element then get processed to corresponding css declaration. 
-
-[https:aliascss.com](Offical Documentation site)
-
-## What it is?
-With aliascss you can  style you webpages using class attribute with  post-define classname, for example
 ```html
-<h1 class="color-red font-size-12px display-inline-block"> Hello world</h1>
+<button class="d-flex aic g-8px p-8px-16px br-8px bgc-blue c-white --hover-bgc-navy @md-p-12px-20px">
+  Save
+</button>
 ```
-OR, using shorthand
-```html
-<h1 class="c-red fs-12px dib"> Hello world</h1>
+
+```css
+.d-flex { display: flex }
+.aic { align-items: center }
+.g-8px { gap: 8px }
+.p-8px-16px { padding: 8px 16px }
+.br-8px { border-radius: 8px }
+.bgc-blue { background-color: blue }
+.c-white { color: white }
+.--hover-bgc-navy:hover { background-color: navy }
+@media (min-width: 768px) { .\@md-p-12px-20px { padding: 12px 20px } }
 ```
-Here we have defined the color, font size, display properties of h1 element first,  then aliascss will compiles and defines the classname with the corresponding property and value/s  in the styles tag or stylesheets. Generally every aliascss classname hold single property  and value for it.
 
-## Getting Started
+- **Any CSS property, any value.** There's no fixed list of utilities to learn. Full property names always work (`justify-content-space-between`), and short aliases exist for the common ones (`jcsb`).
+- **States, selectors and media queries live in the class:** `--hover-…`, `[aria-expanded=true]-…`, `[data-open]&…`, `@md-…`, `@motion-reduce-…`.
+- **Light and dark themes built in.** Radix-style colour tokens (`slateTheme1`–`12`) and an accent scale driven by one variable (`--accentColor`).
+- **No config needed to start.** Add a config file when you want custom values, your own components or a build step.
 
-### Install
+📖 Documentation: [aliascss.com](https://aliascss.com)
 
-### NPM
-```sh copy
+---
+
+## Contents
+
+- [Install](#install)
+- [The rule: one class, one declaration](#the-rule-one-class-one-declaration)
+- [Values](#values)
+- [States and pseudo-elements](#states-and-pseudo-elements)
+- [Attributes and other elements](#attributes-and-other-elements)
+- [Responsive and other scopes](#responsive-and-other-scopes)
+- [Groups and exports](#groups-and-exports)
+- [CSS variables](#css-variables)
+- [Colours and themes](#colours-and-themes)
+- [Keyframes](#keyframes)
+- [x- components](#x--components)
+- [React, Vue and other frameworks](#react-vue-and-other-frameworks)
+- [CLI and aliascss.config.js](#cli-and-aliascssconfigjs)
+- [Using AliasCSS with AI coding agents](#using-aliascss-with-ai-coding-agents)
+- [Upgrading from older versions](#upgrading-from-older-versions)
+- [Changelog](#changelog)
+
+---
+
+## Install
+
+### CLI (production)
+
+```bash
 npm install --save-dev aliascss
+npx aliascss "src/**/*.html" public/css/acss.css          # input glob → output file
+npx aliascss "src/**/*.html" public/css/acss.css --watch
 ```
 
-### CDN
-```html copy
+The CLI scans your files and writes one CSS file. Link that file in your app.
+
+### CDN (development and experiments only)
+
+```html
 <script defer src="https://cdn.jsdelivr.net/npm/aliascss@latest/dist/aliascss.js"></script>
-
 ```
 
-# Documentation
- If you know CSS then your know already Aliascss. Aliascss let you to apply css directly in the html with the help of post define classname. Let's assume we need to style our h1 element
- ```
- <h1>Hello World!</h1>
- ```
- Normally , we will apply style as shown below
- ```
- h1{
-    color:gray;
-    font-size: 18px;
-    }
-```
+The browser script compiles classes on the page at runtime, including elements added later by JavaScript. It's large and does its work in the browser, so **don't ship it to production**: use the CLI output instead. Keep `defer`, because the script needs `<body>` to exist.
 
-Now , if we want same result using aliascss, then
+---
+
+## The rule: one class, one declaration
 
 ```
-<h1 class="c-gray fs-18px">Hello World!</h1>
-    
-```
-Or by using full semantic classnames
-
-```
-<h1 class="color-gray font-size-18px">Hello World!</h1>
-    
-```
-> Here if you look carefully the classnames is doing dual responsibility. one is defining classnames and second is also defining css declaration for itself. In AliasCSS ecosystem we first use classnames, then the compiler will define classnames and corresponding property and value in the stylesheet/style tag.  you don't have to use aliascss compiler  in production. 
-
-### Here are few other examples of post define classnames:-
-|Aliascss classnames|Short-hand |Corresponding style aplied|
-|------------------|-------------|--------------------------:|
-|`display-flex`|`df`|`display:flex`|
-|`list-style-none`|`lsn`|`list-style:none`|
-|`margin-left-20px`|`ml-20px`|`margin-left:20px`|
-|`margin-top--20px`|`mt--20px`|`margin-top:-20px`|
-|`border-1px-solid-ccc`|`b-1px-s-ccc`|`border:1px solid #ccc`|
-|`backgound-color-10p20p30p`|`bgc-10p20p30p`|`background-color:rgb(10%, 20%, 30%)`|
-|`opacity-1`|`o-1`|`opacity:1`|
-|`opacity-0d5`|`o-0d5`|`opacity:0.5`|
-
-
-
-```There are two ways to use class name,  either using shorhand e.g c-red m-20px  df p-20p-30px l-30px OR full semantic class name color-red display-flex padding-20px-30px left-30px```
-
-## Selector and Pseudo [ hover: focus: active: ]
- We can also target pseudo selector / element  in your class name by using flags(-- ) e.g --hover or --h. For an example:-
- ```
- <div class="bgc-cccccc --hover-bgc-yellow> Hi! i will change background color on hover</div>
- ```
- Here by using --hover flag ( *can be used --h shorthand flag*) we are telling to use it in :hover state
- 
- Flags:-
- 
- | flags  |short-flag | corresponding css selector  |
- |-------------|---|---------:|
- |--active|--a or --ac|:active|   
-  |--after|--af|::after| 
-  |--after-hover|--afh|::after:hover|
-  |--autofill|--atf|:-webkit-autofill|
-  |--anylink|--al|:-webkit-anylink|
-  |--backdrop|--bd|::backdrop|
-  |--before|--bf|::before| 
-  |--before-hover|--bfh|::before:hover| 
-  |--blank|--bl|:blank| 
-  |--checked|--ch|:checked| 
-  |--cue|--cu|::cue| 
-  |--current|--cur|:current| 
-  |--default|--de|:default| 
-  |--disabled|--di|:disabled| 
-  |--empty|--em|:empty| 
-  |--enabled|--en|:enabled| 
-  |--first-child|--fc|:first-child| 
-  |--first-letter|--fl|::first-letter|  
-  |--first-line|--fln|::first-line| 
-  |--first-of-type |--fot|:first-of-type| 
-  |--focus| --f or --fo|:focus| 
-  |--focus-within| --fw|:focus-within| 
-  |--focus-visible| --fv|:focus-visible| 
-  |--file-selector-button| --fsb |::file-selector-button| 
-  |--fullscreen| --fs |::fullscreen| 
-  |--hover|--h or --ho|:hover| 
-  |--has|--hs|:has| 
-  |--hover-after|--haf|:hover::after| 
-  |--hover-before|--hbf|:hover::before| 
-  |--hover-target|--htg|:hover:target| 
-  |--in-range|--ir|:in-range| 
-  |--indeterminate|--ind|:indeterminate| 
-  |--invalid|--inv|:invalid| 
-  |--is|--is|:is| 
-  |--lang|--lan|:lang| 
-  |--last-child|--lc|:last-child| 
-  |--last-of-type|--lot|:last-of-type| 
-  |--link|--ln or -l|:link| 
-  |--not-|--n-|:not| 
-  |--nth-child-|--nc-|:nth-child| 
-  |--nth-last-child-|--nlc-|:nth-last-child| 
-  |--nth-last-of-type-|--nlot-|:nth-last-of-type| 
-  |--nth-of-type-|--nthot-|:nth-of-type| 
-  |--marker|--m|:marker| 
-  |--only-of-type |--oot|:only-of-type| 
-  |--only-child|--oc|:only-child| 
-  |--optional|--op|:optional|  
-  |--out-of-range|--oor|:out-of-range| 
-  |--placeholder|--ph|::placeholder| 
-  |--placeholder-shadow|--phs|::placeholder-shadow| 
-  |--popover-open|--po|:popover-open| 
-  |--read-only |--ro|:read-only| 
-  |--read-write|--rw|:read-write| 
-  |--required|--rq|:required| 
-  |--root|--rt|:root| 
-  |--selection|--s|::selection| 
-  |--scrollbar|--sb|::-webkit-scrollbar|
-  |--webkit-scrollbar|--sb|::-webkit-scrollbar|
-  |--scrollbar-track|--st|::-webkit-scrollbar-track|
-  |--webkit-scrollbar-track|--st|::-webkit-scrollbar-track|
-  |--scrollbar-thumb|--stm|::-webkit-scrollbar-thumb|
-  |--webkit-scrollbar-thumb|--stm|::-webkit-scrollbar-thumb|
-  |--spelling-error|--se|::spelling-error|
-  |--target |--tg|:target| 
-  |--user-invalid |--ui|:user-invalid| 
-  |--valid|--va|:valid| 
-  |--visited|--vi or- -v|:visited| 
-  |--where|--w|:where| 
-  
-  **Examples**
-  
- |  classname  |shorthand    | css                 |Remarks|
-|----------- |-----------   |----------------------|------------|
-|`--hover-display-flex`|`--h-df`|`:hover{display: flex ;}`|
-|`--focus-list-style-none`|`--fo-lsn`|`:focus{list-style:none;}`|
-|`--nth-child-2n-margin-left-20px`|`--nc-2n-ml-20px`|`:nth-child(2n){margin-left:20px ;}`|
- 
- 
- #### Similarly , we can also tell aliascss classname to use selector by using '_' at the begin-ing class name . eg:-
- ```
- <div class="_h3-c-white _p-fs-14px"" >
-    <h3>Hello World</h3>
-    <p> Welcome to AliasCSS </p>
- </div>\
- ```
- AliasCSS will compile above classnames as below:-
- ```
- ....
- 
- ._h3-c-white h3{
-    color:white ;
-}
-._p-fs14px p{
-    font-size:14px ;
-}
+[@scope-][selector-]property-value
 ```
 
-#### Selector Guide Table
+Read it right to left: the property and value are always last, and everything before them says *when* and *where* the declaration applies.
 
-|Aliascss Classsname| compiled|
+| Class | CSS |
 |---|---|
-|`_div-df`|`._div-df div{..}`|
-|`__div-df`|`._div-df > div{..}`|
-|`___div-df`|`._div-df + div{..}`|
-|`____div-df`|`._div-df ~ div{..}`|
-|`_all-c-red`|`._all-c-red *{..}`|
+| `display-flex` or `d-flex` | `display: flex` |
+| `margin-left-20px` or `ml-20px` | `margin-left: 20px` |
+| `border-1px-solid-ccc` or `b-1px-solid-ccc` | `border: 1px solid #ccc` |
+| `--hover-c-red` | `:hover { color: red }` |
+| `@md-d-grid` | `@media (min-width: 768px) { display: grid }` |
+| `@md--hover-c-red` | both |
 
+### Common aliases
 
-## Targeting Devices [ Making Responsive ]
+| Alias | Property | Example |
+|---|---|---|
+| `d` | display | `d-flex`, `d-none`, `d-inline-flex` |
+| `p`, `m` | padding, margin | `p-16px`, `m-0`, `p-8px-16px` |
+| `w`, `h` | width, height | `w-100%`, `h-40px` |
+| `mw`, `xw`, `xh` | min-width, max-width, max-height | `xw-680px` |
+| `g` | gap | `g-12px` |
+| `aic`, `jcc`, `jcsb` | align-items: center, justify-content: center / space-between | |
+| `c`, `bgc` | color, background-color | `c-red`, `bgc-slateTheme2` |
+| `fs`, `fw`, `lh`, `ff` | font-size, font-weight, line-height, font-family | `fs-14px`, `fw-600`, `lh-1.5` |
+| `b`, `br` | border, border-radius | `b-1px-solid-ccc`, `br-8px` |
+| `t`, `r`, `btm`, `l` | top, right, bottom, left | `t-0` |
+| `o`, `zi` | opacity, z-index | `o-0.5`, `zi-10` |
+| `tf` | transform | `tf-rotate-45deg`, `tf-translateY--2px` |
+| `cont` | `content: ""` | `--before-cont` |
 
-To target Device  , we can simply add device prefix at the very begening of classname. for eg:-
-```
-<p class="xs-dn">This will not show in smaller device</p>
-```
-or using semantic classname
- ```
-<p class="xs-display-none">This will not show in smaller devices</p>
-
-```
-#### Device Guide Table
-|AliasCSS Device Prefix| CSS Selector|
-|--|--|
-|print|@media print|
-|xs|@media (max-width : 576px) |
-|sm|@media  (min-width : 576px) |
-|md|@media  (min-width : 768px) |
-|lg|@media  (min-width : 992px) |
-|xl|@media  (min-width : 1200px)|
-|xxl|@media  (min-width : 1408px) |
-|-xs| @media (min-width : 576px) |
-|-sm|@media  (max-width : 576px) |
-|-md|@media  (max-width : 768px) |
-|-lg|@media  (max-width : 992px) |
-|-xl|@media  (max-width : 1200px)|
-|-xxl|@media  (max-width : 1408px) |
-
->Any of the above prefix can be used, these prefix must be the at the begin-ing of the classnames.
-Few examples:-
- 
-**Define**
-```
-<div class="xs-flex-direction-column">...</div>
-//using shorthand <div class="xs-fdc">...</div>
-```
-
-
-**Compiled** 
-```
-@media (max-width : 768px) {
-    .xs-flex-direction-column{
-            flex-direction: column ;
-        }
-}
-```
----
-**Define**
-```
-<div class="xs_p-flex-direction-column">...</div>
-//using shorthand <div class="xs_p-fdc">...</div>
-```
-
-**Compiled**
-```
-@media (max-width : 576px) { 
-    .xs_p-flex-direction-column p{
-        flex-direction: column ;
-    }
-}
-```
-**Define**
-```
-<div class="md-width500px">...</div>
-//using shorthand <div class="md-w500p">...</div>
-```
-
-**Compiled**
-```
-@media (min-width : 768px){
-    .md-width500px{
-         width:500px ;
-    }
-}
-```
-
-
-# Classname Definition Guide
-##### Rules for defining classnames
-- In general every aliasCSS classnames are derived from css property and value we want to apply.i.e display-flex, color-red, width-100px, margin-left2rem etc, similarly short-hand classnames are also  derived for first letter of property followed by every first letter after '-'followed by first letter of value and every first letter after '-' if it has any.
-For Example 
-```
-display:flex => df or display-flex
-font-weight-bold=> fwb or font-weight-bold
-animation-timing-function: ease-in-out => atfeio or animation-timing-function-ease-in-out
-width:100px => w100px or width100px 
-width:-100px => w-100px or width-100px
-```
-> if there is '-' in classname before length or numeric unit it will treated as  negative value. e.g  w100px => width:100px ,  w-100px =>width:100px , margin-100px=> margin:100px, margin--100px => margin:-110px, fs-12px => font-size:-12px; fs-12px=> font-size:12px; Be care full when using '-' before numeric value.
-- Replace "." with d and "%" with p, note this only applicable to numeric and length unit . "d" must be between two numeric value. i.e d5 not != .5, use 0d5 => 0.5
-
- |Acss|shorthand|Css|
- |--|--|--|
- |`margin-0d75rem`|`m-0d75rem`|`margin:0.75rem`|
- |`margin--0d75rem`|`m--0d75rem`|`margin:-0.75rem`|
- |`width-50p`|` w-50p`|`width:50%`|
- |`opacity-0d5`|`o-0d5`|`opacity:0.5`|
-
-
-
-## Length [property whose value are in length ]
-`Syntax:- property[-]?[value]`
-
-|  classname  |shorthand    | css                 |Remarks|
-|----------- |-----------   |----------------------|------------|
-|`margin-100px`|`m-100px`      |  `margin:100px`      |           |
-|`margin-1em`  |`m-1em`        |`margin:1em`|
-|`margin-50p`  |`m-50p`         |`margin:50%` | Use 'p' for %|
-|`margin-0d5rem`|`m-0d5rem`       |`margin:0.5rem` | use 'd' for .|
-|`margin-20px-30px-20px-40px`|`m-20px-30px-20px-40px`|` margin:20px 30px 20px 40px`|
-|`margin--20px-30px--20px-40px`|`m--20px-30px--20px-40px`| `margin:-20px 30px -20px 40px`|
-|`margin-left150px`|`ml150px`|`margin-left:150px`|
-|`border-radius-15px`|`br-15px`|`border-radius:15px`|
-|`max-width-500px`|`xw-500px`|`max-width:500px`|
-|`min-width-300px`|`mw-300p`|`min-width:300px`|
----
-## Color
-### Color by name and Hexadecimal value
-`Syntax:- [color|c] - [name| hexadecimal value without #]`
-
-|classname|shorthand|css|Remarks|
-|---------|---------|---|-------|
-|`color-red`|`c-red`|`color:red`|
-|`color-cccccc`|`c-cccccc`|`color:#cccccc`|
-|`color-fff`|c-fff`|`color:#fff`|
-|`border-color-yellow`|`bc-yellow`|`border-color:yellow`|
-|`background-color-red`|`bgc-red`|`background-color:red`|
-
-### Color by rgb/rgba
-`syntax:[color|c]-[000-255][000-255][000-255]`
-
-or,
-
-`syntax:[color|c]-[0-100]p[0-100]p[00-100]p`
-> RGB is represented by 3 digit [000-255] for each R G and B value, Incase of percentage 'p' should be used to represent '%'.
-Alpha can be represent by either decimal or percentage value, 'd' should be used in place of ' . '.
-
-
-
-|classname|shorthand|css|Remarks|
-|---------|---------|---|-------|
-|`color-000000000`|`c-000000000`|`color:rgb(000,000,000)`|
-|`color-024245100`|`c-024245100`|`color:rgb(024,245,100)`|
-|`color-1110230450d5`|`c-1110230450d5`|`color:rgba(111,023,045,0.4)`|
-|`border-color-11122200050p`|`bc-11122200050p`|`border-color:rgba(111,222,000,50%)`|
-|`background-color-30p40p60p`|`bgc-30p40p60p`|`background-color:rgb(30%,40%,60%)`|
-
-### Color in HSL /HSLA
-`Syntax [colcor|c]-[000-359][0-100]p[0-100]p`
-> In `hsl()` first three digit represent Hue or h followed by percentge of 'saturation ' followed by percentage of light, optionally followed by alpha in percentage of decimal
-
-|classname|shorthand|css|Remarks|
-|---------|---------|---|-------|
-|`color-25050p30p`|`c-25050p30p`|`color:hsl(250,50%,30%)`|
-|`color-25050p30p50p`|`c-25050p30p50p`|`color:hsla(250,50%,30%,50%)`|
-|`color-11150p0p0d5`|`c-1110230450d5`|`color:hsla(111,50%,0%,0.5)`|
+Not sure of an alias? Use the full CSS property name; it always works.
 
 ---
-## Border | Border-Radius| Box-Shadow
-#### `border`
-|classname|shorthand|css|Remarks|
-|---------|---------|---|-------|
-|`border-1px-solid-red`|`b-1px-s-red`|`border:1px solid red`|
-|`border-1px-solid-30p40p50p`|`b-2px-s-30p40p50p`|`border:1px solid rgb(30%,40%,50%)`|
-|`border-bottom-2px-dashed-cccccc`|`bb-2px-ds-cccccc`|`border-bottom:2px dashed #cccccc`|
 
-#### `border-radius`
+## Values
 
-|classname|shorthand|css|Remarks|
-|---------|---------|---|-------|
-|`border-radius-5px`|`br-5px`|`border-radius:5px`|
-|`border-radius-10px-5px`|`br-10px-5px`|`border-radius:10px 5px`|
-|`border-radius-5px-10px-30px-4px`|`br-5px-10px-30px-4px`|`border-radius:4px 10px 30px 4px`|
-|`border-bottom-left-radius-5px-60px`|`bblr-5px-60px`|` border-bottom-left-radius:5px 60px ;`|
-|`border-top-right-radius-6p`|`btrr-6p`|` border-top-right-radius:6% ;`|
+| Need | Write | CSS |
+|---|---|---|
+| Several values | `-` between them | `p-8px-16px` → `padding: 8px 16px` |
+| Negative | `--` before the number | `m--8px` → `margin: -8px` |
+| Decimal | `0.5` (recommended) | `o-0.5`, `lh-1.5`, `m-0.25rem` |
+| Percent | `%` | `w-100%` |
+| Hex colour | with or without `#` | `c-e3e3e3`, `c-#e3e3e3` |
+| Colour with alpha | `/` + decimal | `c-red/0.5` |
+| `!important` | `--important` at the end | `c-red--important` |
+| Anything complex | `property(raw value)` | see below |
 
-#### `box-shadow`
+`.5` also works and compiles to `0.5`, but write `0.5`. The older `d` and `p` notation (`o-0d5`, `w-50p`) still compiles.
 
-|classname|shorthand|css|Remarks|
-|---------|---------|---|-------|
-|`box-shadow-1px2px3px4px-pink`|`bxs-1px-2px-3px-4px-pink`|`box-shadow:1px 2px 3px 4px pink`|
-|`box-shadow-0px-2px-000000000`|`bxs-0px-2px-000000000`|`box-shadow:0px 2px rgb(000,000,000)`|
-|`box-shadow--2px--2px-cccccc`|`bxs--2px--2px-cccccc`|`box-shadow:-2px -2px #cccccc`|
-|`box-shadow-0px-2px-0px-000000000__2px-5px-1px-red`|`bxs-0px-2px-0px-000000000__2px-5px-1px-red`|`box-shadow:0px 2px 0px rgb(000,000,000),2px 5px 1px red`|Multiple value for Box-shadow|
----
-## Fonts
-|classname|shorthand|css|Remarks|
-|---------|---------|---|-------|
-|`font-family-serif`|`ff-serif`|`font-family:serif`|
-|`font-family-san-serif`|`ff-san-serif`|`font-family:san-serif`|
-|`font-family-Times_New_Roman`|`ff-Times_New_Roman`|`font-family:"Times New Roman"`|Use'_' for space
-|`font-family-Times_New_Roman--Times--serif`|`ff-Times_New_Roman--Times--serif`|`font-family:"Times New Roman" , Times , serif`|Multiple Fonts|
+### Property functions: `property(raw value)`
 
+Use this when the value has spaces, commas or functions. Inside the parentheses, `_` is a space:
 
-## Transform
-|classname|shorthand|css|Remarks|
-|---------|---------|---|-------|
-|`transform-rotate-45deg`|`tf-r-45deg`|`transform:rotate(45deg)`|
-|`transform-scale-2__rotate-25deg`|`tf-s2__r-25deg`|`transform:scale(2) rotate(25deg)`| Multiple value|
-|`transform-rotate--45deg`|`tf-r--45deg`|`transform:rotate(-45deg)`|
-|`transform-rotate3d-1--1-1-45deg`|`tf-r3d-1--1-1-45deg`|`transform:rotate3d(1, -1, 1, 45deg)`|
-|`transform-matrix-0d8-0d7--0d8-0.866-0-0`|`tf-m-0d8-0d7--0d8-0.866-0-0`|`transform:matrix(0.8, 0.7, -0.8, 0.866, 0, 0)`||
-|`transform-rotateX-45deg`|`tf-rx-45deg`|`transform:rotateX(45deg)`|
-|`transform-rotate-45deg`|`tf-r-45deg`|`transform:rotate(45deg)`|
-|`transform:-scaleX-2`|`tf-sx-2`|`transform:scaleX(2)`|
-|`transform-skew-45deg--45deg`|`tf-sk-45deg--45deg`|`transform:skew(45deg, -45deg)`|
-|`transform-translate-20px-10px`|`tf-t-20px-10px`|`transform:translate(20px, 10px)`|
-|`transform-rotate-45deg`|`tf-r-45deg`|`transform:rotate(45deg)`|
-|`transform-rotate-45deg`|`tf-r-45deg`|`transform:rotate(45deg)`|
-
-## Transition 
-
-|classname|shorthand|css|Remarks|
-|---------|---------|---|-------|
-|`transition-all-0d5s`|`tn-all-0d5s` |`transition:all 0.5s`|
-|`transition-width-0d35s`|`tn-width-0d35s` |`transition:width 0.5s`|
-|`transition-width-0d35s`|`tn-width-0d35s` |`transition:width 0.5s`| 
-|`transition-transform-0d35s`|`tn-transform-0d35s`|`transition:transform 0.35s`|
-
-## Filter
-
-|classname|shorthand|css|Remarks|
-|---------|---------|---|-------|
-|`filter-blur-4px`|`fl-b-4px`|`filter:blur(4px)`||
-|`filter-unset`|`flu`|`fliter:unset`||
-|`filter-brightness-50p__blur-4px__invert-50p`|`fl-br-50p__b-4px__i-50p`|`filter:brightness( 50% ) blur( 4px ) invert( 50% )` |
-|`filter-drop-shadow8px8px10px-gray`|`fl-ds8px8px10px-gray`|`filter:drop-shadow( 8px 8px 10px gray )`||
-|`filter-hue-rotate-40deg`|`fl-hr-40deg`|`filter:hue-rotate( 40deg )`||
-
-## Gradient 
-|classname|shorthand|css|Remarks|
-|---------|---------|---|-------|
-|`background-linear-gradient-red-blue`|`bg-lg-red-blue `|`background:linear-gradient( red, blue ) `||
-|`background-linear-gradient-red-10p-blue-90p`|`bg-lg-red-10p-blue-20p `|`background:linear-gradient( red 10%, blue 90% )`||
-|`background-repeating-linear-gradient-red-10p-blue-90p`|`bg-rlg-red-10p-blue-20p `|`background:repeating-linear-gradient( red 10%, blue 90% )`||
-|`background-linear-gradient-to-right-red-10p-blue-90p`|`bg-lg-tr-red-10p-blue-90p `|`background:linear-gradient(to right, red 10%, blue 90% )`||
-|`background-linear-gradient45deg-red-10p-blue-90p`|`bg-lg45deg-red-10p-blue-90p `|`background:linear-gradient(45deg, red 10%, blue 90% )`||
-|`background-radial-gradient-red-10p-blue-90p`|`bg-rg-red-10p-blue-90p `|`background:radial-gradient( red 10%, blue 90% )`||
-|`background-repeating-radial-gradient-circle-blue-5p-skyblue-23p `|`bg-rrg-circle-blue-5p-skyblue-23p `|`background:repeating-radial-gradient( circle, blue 5%, skyblue 23% )`||
-|`background-conic-gradient-red-blue`|`bg-cg-red-blue `|`background:conic-gradient( red, blue ) `||
-|`background-linear-gradient-top-right-red-10p-blue-90p__radial-gradient-center-yellow-blue`|`bg-lg-tr-red-10p-blue-90p__rg-center-yellow-blue `|`background:linear-gradient(top right, red 10%, blue 90% ),radial-gradient( center, yellow, blue )`|multiple|
-
-## CSS Variable 
-|classname|shorthand|css|Remarks|
-|---------|---------|---|-------|
-|`color--var--name`|`c--var--name`|`color: var(--name)`|
-|`color--name`|`c--name`|`color: var(--name)`|
-|`width--side-bar-width`|`w--side-bar-width`| `width: var(--side-bar-width)`||
-|`--side-bar-width:200px`|`--side-bar-width:200px`| `--side-bar-width:200px`|`Defining css variables`|
-|`width--side-bar-width:400px`|`w--side-bar-width:400px`| `width: var(--side-bar-width,400px)`| `with default value`|
-
-
-# NPM Guide
- 
-With `npm` version  there are lots of exrta front-end / workflow feature we can use out of the box.
-
-`npm install --save-dev aliascss`
-
-
-To Compiler folder from command line
-
-`npx aliascss 'public/*.html' 'public/css/acss.css'`
-
-> output css file must be there if not it should be created manully. 
-
->Guide-`npx aliascss 'input/glob-pattern/**.*' 'path/to/output/style.css'`
-
-### Watch for files
-
-`npx aliascss 'public/*.html' 'public/css/acss.ccc' --watch`
-
-@package.json
 ```
-....
- "scripts": {
-    ...
-    "aliascss-build": "aliascss 'public/*.html' 'public/css/aliascss.css'",
-    "aliascss-watch": "aliascss-build --watch"
-  }
-  ...
-  
-  ```
+padding(8px_16px)                        → padding: 8px 16px
+gtc(repeat(3,1fr))                       → grid-template-columns: repeat(3, 1fr)
+box-shadow(0_1px_3px_rgb(0_0_0_/_0.1))   → box-shadow: 0 1px 3px rgb(0 0 0 / 0.1)
+w(calc(100%_-_32px))                     → width: calc(100% - 32px)
+ff(Times_New_Roman,Times,serif)          → font-family: "Times New Roman", Times, serif
+background(linear-gradient(45deg,red,blue))
+```
 
-## aliascss.config.js
-`aliascss.config.js`  gives you more feature and power to the workflow.
+In `calc()`, `+` and `-` need spaces around them: `calc(100%_-_32px)`.
 
+For properties that take several layers (shadows, transforms, transitions, filters), `__` separates the layers: `tf-scale-2__rotate-25deg` → `transform: scale(2) rotate(25deg)`.
 
-Basic structure of aliascss.config.js file
+---
 
-```javascript copy  showLineNumbers filename="aliascss.config.js"
-const config= {
-    // input glob pattern or array of glob pattern
-    input:['app/**/*.(tsx|jsx)', 'components/**/*.(tsx|jsx)','public/*.html'],
+## States and pseudo-elements
 
-    // Output css file , file must exist or should be created manully if file doesnot exist
-    output:{
-        // path to main/master css file which include every compiled css declaration for given input
-        location:'./public/css/acss.css',
-        "--file":true// output css file for each file
-    },
+Start the class with `--` and the state or pseudo-element:
 
-    //---------------Below this are all optional -------------------------
-    // Customize media prefix selector
-    media:{
-        prefix:{
-            xs:'@media (max-width : 600px)'
-        }
-    },
-    // support for css Module
-    '--module':true,
-    
-    // import module as i.e import x form 'page.module.css'
-    importModuleAs:'x',
+```
+--hover-c-red               :hover
+--focus-visible-…           :focus-visible
+--active-…   --disabled-…   --checked-…   --placeholder-…
+--before-cont               ::before { content: "" }
+--first-child-…   --last-child-…   --popover-open-…
+--nth-child(2n+1)-…         :nth-child(2n+1)
+--not(--first-child)-…      :not(:first-child)
+--has(--checked)-…          :has(:checked)
+--hover--before-c-red       :hover::before      (state first, then pseudo-element)
+```
 
-    // uncomment minify is true if you want main css file to be minified by cssnano
+Short forms exist for most of them (`--h-` for `:hover`, `--fv-` for `:focus-visible`, and so on).
 
-    // minify:true,
+---
 
-    // name of extractorFunction
-    extractorFunction:"x",
-     
-     // prefix aliascss  ac-bgc-red ac--hover-color-red
-    // prefix:'ac',
+## Attributes and other elements
 
-    //Truncate the css file , you should let it true unless you know what your are doing
-    truncate:true,
-    	
-     //ADD Custom color Value
-	custom:{
-		colors:{
-            //custom name for color value  must not have  "-" or "_" to work perfectly.
-			'main':"rgb(12,23,45)",// now you can use bgc-main
-			'theme':'#c6c6c6'
+### Attribute states
 
-		}
+```
+[aria-expanded=true]-c-red        .x[aria-expanded="true"]  { color: red }
+[aria-current=page][c-red,fw-600] attribute + several declarations
+[data-open]-d-block               attribute present
+```
 
-	},
-    // Create your own compiler 
-     extend:{
-        'font-size':{
-            alias:'fs',
-            values:["2rem:xl"],
-            compiler:(value)=>{
-                return value;
-            }
-        },
-        'txt-color':{
-            proerty:'color',  
-            extend:'color' // now you can use txt-color in place color 
-        },
+Never put quotes in a class name: write `[data-state=open]`, not `[data-state='open']`.
 
-        // Now you can use shadow as className property e.g shadow-xs 
-        'shadow':{
-            property:'box-shadow',
-            compiler:(value)=>{
-                value=value.slice(1);
-                const values={
-                    '3xl': ' 0px 32px 64px -12px var(--shadow-color)',
-                    'xxxl': ' 0px 32px 64px -12px var(--shadow-color)',
-                    '2xl': ' 0px 24px 48px -12px var(--shadow-color)',
-                    'xxl': ' 0px 24px 48px -12px var(--shadow-color)',
-                    'xl': ' 0px 20px 24px -4px var(--shadow-color)',
-                    'lg': ' 0px 12px 16px -4px var(--shadow-color)',
-                    'md': ' 0px 4px 8px -2px var(--shadow-color)',
-                    'sm': ' 0px 1px 3px var(--shadow-color)',
-                    'xs': ' 0px 1px 2px var(--shadow-color)',
-                };
-                if(values.hasOwnProperty(value)) return values[value];
-            }
-         
-        }
-    },
-    // predefine className 
-	prebuild:{
+### A parent's state: `&`
 
-        'text-xl': 'font-size:20px;line-height:30px',
-        'text-lg': 'font-size:18px;line-height:28px',
-        'text-md': 'font-size:16px;line-height:24px',
-        'text-sm': 'font-size:14px;line-height:20px',
-        'text-xs': 'font-size:12px;line-height:18px',
+Everything before `&` becomes an ancestor selector. This is the main tool for component state: put one `data-*` or `aria-*` attribute on the root, and let every child react to it.
 
-        'radius-xs':'border-radius:4px',
+```html
+<div data-open class="…">
+  <div class="o-0 [data-open]&o-1">…</div>       <!-- [data-open] .x { opacity: 1 } -->
+</div>
+```
 
-        'flex-center':'display:flex;align-items:center;justify-content:center',
-    },
-    //Add some css statement in every compiled css file
-	statement:`
-        :root{
-            --bg-dark-color:rgba(111,111,111,1) ;
-            --bg-light-color:rgba(21,21,21,1) ;
-            --outline-color:blue;
-    
-        }
+### Other elements
 
-        body{
-            font-family:BlinkMacSystemFont , -apple-system , "Segoe UI"  ;
-        }
+| Class | Selector |
+|---|---|
+| `_li-c-red` | descendant `li` |
+| `__li-c-red` | child `> li` |
+| `___p-c-red` | next sibling `+ p` |
+| `____p-c-red` | later siblings `~ p` |
+| `_all-m-0` | all descendants `*` |
+| `_.(card-title)-c-red` | descendant `.card-title` (class names with `-` go in parentheses) |
 
-	`,
+---
 
-	// pre group valid Aliascss classNames in single className
-	group:{
-		'container':' df fdc bsbb aic flex-shrink-1 flex-grow-1 ',
-		'section':'flex-shrink0 bsbb'
-	},
-    // if some of the className collide with other CSS framework like bootstrap and tailwindcss
-    // You wanna  tell aliascss to ignore it...
-	ignore:['fs12px', 'c-red'],// these classnames will be ignored
+## Responsive and other scopes
+
+Scopes start with `@`:
+
+| Scope | Media / rule |
+|---|---|
+| `@xs-` | max-width: 575.99px |
+| `@sm-` | min-width: 576px |
+| `@md-` | min-width: 768px |
+| `@lg-` | min-width: 992px |
+| `@xl-` | min-width: 1200px |
+| `@xxl-` | min-width: 1408px |
+| `@hover-capable-` | `(hover: hover)` |
+| `@motion-reduce-` | `prefers-reduced-motion: reduce` |
+| `@container-xs-` … `@container-xxl-` | container queries |
+| `@starting-style-` | `@starting-style` (entry animations) |
+| `@reset-` `@base-` `@theme-` `@components-` `@utils-` | cascade layers |
+
+**Two rules to remember:**
+
+1. **A class without a scope beats a scoped class**, because breakpoints live in cascade layers. Don't mix `p-32px @md-p-16px`. Give every size a prefix: `@xs-p-16px @sm-p-24px @md-p-32px`.
+2. **`@xs` is max-width; the others are min-width.** If you use `@xs`, also set `@sm`, or screens from 576px to 767px get nothing.
+
+---
+
+## Groups and exports
+
+### Groups `[…]`
+
+Apply one prefix to several declarations:
+
+```
+@md[d-flex,g-16px,p-24px]
+--hover[c-red,bgc-blue]
+--before[cont,position-absolute,inset-0]
+```
+
+### Exports `--as-name`
+
+Define a class once and reuse it by name. This keeps long class lists out of repeated markup:
+
+```html
+<div hidden class="[d-flex,aic,g-8px,p-8px-16px,br-8px,c-slateTheme11,--hover-bgc-slateTheme3,[aria-current=page]-fw-600]--as-nav-item"></div>
+
+<a href="/" class="nav-item" aria-current="page">Home</a>
+<a href="/billing" class="nav-item">Billing</a>
+```
+
+Groups and exports take plain property-value classes only. `x-` components and `@scope-` classes go on the element itself.
+
+---
+
+## CSS variables
+
+```
+--x-gap:16px          defines  --x-gap: 16px
+g--x-gap              uses     gap: var(--x-gap)
+g--x-gap:16px         uses     gap: var(--x-gap, 16px)
+w-var(--x-w)          uses     width: var(--x-w)
+w(var(--x-w))         uses     width: var(--x-w)
+```
+
+Start your own variables with `--x-`. Short selector aliases claim other prefixes (`--h-` is `:hover`, `--s-` is `::selection`, `--sb-` is the scrollbar), so `--sb-bg:red` won't do what you expect. Variables whose names end in `-color` or `-bg` compile colour tokens: `--x-ring-color:accentRA1000`.
+
+---
+
+## Colours and themes
+
+Put `x-theme` on `<html>`, then use the theme tokens. They switch between light and dark automatically:
+
+```html
+<html class="x-theme">
+  <div class="bgc-slateTheme2 c-slateTheme12 b-1px-solid-slateTheme6">…</div>
+  <button class="bgc-accentRA1000 c-white">Save</button>
+  <span class="bgc-accentRATheme100 c-accentRATheme1100">Soft badge</span>
+</html>
+```
+
+- **Neutral and colour scales:** `slateTheme1`–`12`, plus `red`, `green`, `amber`, `blue`, `violet`, `mauve`… `Theme1`–`12`, and alpha versions (`violetThemeA4`, `blackA6`). These follow the Radix Colors steps: 1–2 backgrounds, 3–5 component states, 6–8 borders, 9–10 solid fills, 11–12 text.
+- **Accent scale:** `accentRA100`–`1600` (fixed) and `accentRATheme100`–`1600` (light/dark), all derived from one colour.
+- **Rebrand:** `<html class="x-theme --accentColor:0d74ce">`.
+- **Force one part of the page:** `x-theme-dark` / `x-theme-light`.
+
+---
+
+## Keyframes
+
+Declare keyframes on any element with a `keyframes-name` attribute:
+
+```html
+<i class="d-none" keyframes-pop-in="@0-[o-0,tf-scale-0.9] @100-[o-1,tf-none]"></i>
+<i class="d-none" keyframes-shake="@[0,100][tf-none] @[20,60][tf-translateX--6px] @[40,80][tf-translateX-6px]"></i>
+
+<div class="animation(pop-in_.3s_ease-out_both) @motion-reduce-animation-none">Hi</div>
+```
+
+- One stop: `@0-[…]` or `@0[…]`. Several stops with the same style: `@[0,25,50][…]`.
+- Use lower-case kebab-case names. HTML lower-cases attribute names, so `keyframes-fadeIn` becomes `fadein`.
+- Give the element a class (`class="d-none"`) so the browser script picks it up.
+
+---
+
+## x- components
+
+An optional starter library, built with AliasCSS itself. Every component uses theme tokens, can be customised with `--x-*` variables, and sits in the `@components` layer, so any utility overrides it.
+
+- **Forms:** `x-button` (+ `-secondary -ghost -danger -sm -lg -icon`), `x-input`, `x-textarea`, `x-select`, `x-checkbox`, `x-radio`, `x-switch`, `x-range`, `x-file`, `x-field`, `x-label`
+- **Surfaces:** `x-card`, `x-badge`, `x-alert`, `x-table`
+- **Overlays:** `x-dialog` (native `<dialog>`), `x-dropdown` (native `popover`), `x-accordion` (`<details>`)
+- **Navigation:** `x-tab-list`, `x-tab`, `x-breadcrumb`, `x-pagination`, `x-menu`
+- **Feedback:** `x-spinner`, `x-skeleton`, `x-avatar`
+- **Layout:** `x-stack`, `x-cluster`, `x-center`, `x-grid`, `x-sidebar`, `x-cover`, `x-row` + `x-col-1`…`12`
+- **Content:** `x-prose`, `x-kbd`, `x-code`, `x-divider`
+
+```html
+<button class="x-button --x-button-bg:pinkTheme9">Launch</button>
+```
+
+The `x-` library is an example of a design system built with AliasCSS. You can define your own with `extend` in the config.
+
+---
+
+## React, Vue and other frameworks
+
+The CLI reads your source files as text and finds classes in two places:
+
+1. `class="…"` and `className="…"` string literals
+2. calls to the extractor function, `String('…')` by default
+
+Wrap any class that lives in a variable, object, ternary or template literal, and never build class names at runtime:
+
+```tsx
+const TONE = {
+  paid: String('bgc-greenTheme3 c-greenTheme11'),
+  due: String('bgc-redTheme3 c-redTheme11'),
+};
+
+<span className={TONE[status]}>…</span>
+<li className={String('d-flex g-8px ') + (active ? String('bgc-accentRATheme100') : '')} />
+
+// never: 'bgc-' + color   or   `p-${n}px`
+```
+
+For component state, set a `data-*` or `aria-*` attribute and style it with `[data-open]&…` or `[aria-pressed=true]-…`, which keeps the class names static.
+
+---
+
+## CLI and aliascss.config.js
+
+```bash
+npx aliascss --config            # build from aliascss.config.js
+npx aliascss --config --watch    # rebuild on change
+npx aliascss --help
+```
+
+`package.json`:
+
+```json
+"scripts": {
+  "aliascss-build": "aliascss --config",
+  "aliascss-watch": "aliascss --config --watch"
 }
+```
+
+`aliascss.config.js`: everything except `input` and `output` is optional.
+
+```js
+const config = {
+  // glob pattern, or an array of them
+  input: ['app/**/*.{tsx,jsx}', 'components/**/*.{tsx,jsx}', 'public/*.html'],
+
+  output: {
+    location: './public/css/acss.css',   // one CSS file with everything
+    '--file': true,                      // also one CSS file per input file
+  },
+
+  // name of the wrapper the CLI scans in JS/TS (default: String)
+  extractorFunction: 'String',
+
+  // minify the main CSS file with cssnano
+  // minify: true,
+
+  // prefix every class: ac-bgc-red, ac--hover-c-red
+  // prefix: 'ac',
+
+  // CSS module support
+  '--module': true,
+  importModuleAs: 'x',                   // import x from 'page.module.css'
+
+  // rewrite the output file on each build (leave this on unless you know why not)
+  truncate: true,
+
+  // change a media prefix
+  media: {
+    prefix: { xs: '@media (max-width: 600px)' },
+  },
+
+  // custom colour names (no "-" or "_" in the name): bgc-main, c-brand
+  custom: {
+    colors: {
+      main: 'rgb(12,23,45)',
+      brand: '#c6c6c6',
+    },
+  },
+
+  // your own properties and components
+  extend: {
+    'txt-color': { property: 'color', extend: 'color' },   // txt-color-red
+    shadow: {                                              // shadow-sm, shadow-lg
+      property: 'box-shadow',
+      compiler: (value) => ({
+        sm: '0 1px 3px var(--x-shadow-color)',
+        md: '0 4px 8px -2px var(--x-shadow-color)',
+        lg: '0 12px 16px -4px var(--x-shadow-color)',
+      })[value.slice(1)],
+    },
+    'ui-btn': {                                            // a component made of AliasCSS classes
+      type: 'statement',
+      statement: `
+        @components[d-inline-flex,aic,g-8px,p-8px-16px,br-8px,bgc-accentRA1000,c-white]
+        @components--hover-bgc-accentRA1100
+      `,
+    },
+  },
+
+  // fixed class names
+  prebuild: {
+    'text-sm': 'font-size:14px;line-height:20px',
+    'flex-center': 'display:flex;align-items:center;justify-content:center',
+  },
+
+  // plain CSS added to every compiled file
+  statement: `
+    body { font-family: system-ui, sans-serif; }
+  `,
+
+  // one class name for a set of AliasCSS classes
+  group: {
+    container: 'd-flex flex-direction-column aic',
+  },
+
+  // class names to leave alone (for example, ones another framework owns)
+  ignore: ['fs12px', 'c-red'],
+};
+
 export default config;
 ```
 
-Now you can do,
+---
 
-`npx aliascss --config `
+## Using AliasCSS with AI coding agents
 
- ##### Watch
+- **[aliascss.com/llms.txt](https://aliascss.com/llms.txt):** the whole language on one page, written for language models.
+- **AliasCSS AI kit:** a skill folder plus `AGENTS.md`, `CLAUDE.md`, Cursor and Copilot instructions. Copy it into your project, and Claude Code, Codex, Cursor, Copilot and Gemini CLI will write correct AliasCSS.
 
-`npx aliascss --config --watch`
+---
 
-@package.json
+## Upgrading from older versions
 
-```JSON
+| Old | Now | Why |
+|---|---|---|
+| `xs-dn`, `md-w-500px` | `@xs-d-none`, `@md-w-500px` | Breakpoints need `@`. Without it, the class compiles **with no media query** and applies at every width. |
+| `ff-Times_New_Roman--Times--serif` | `ff(Times_New_Roman,Times,serif)` | Use the function form for font lists. |
+| `o-0d5`, `w-50p` | `o-0.5`, `w-50%` | Both still work; `.` and `%` are easier to read. |
+| `c--var--name` | `c--x-name` | Both work; use `--x-` names for your own variables. |
 
- "scripts": {
-    
-    "aliascss-build": "aliascss --config'",
-    "aliascss-watch": "aliascss --config --watch"
-  }
+---
 
-  
-  ```
+## Changelog
 
-Visit for more..[https:aliascss.com](www.aliascss.com) Offical Documentation site
+### 1.5.3
 
+- **Fixed:** in the browser script, a page with a `keyframes-…` element threw "Cannot read properties of undefined (reading 'has')" and stopped styling every element after it (regression in 1.5.2).
+- **Fixed:** decimals with a leading dot (`o-.5`, `m-.5rem`, `scale-.98`, `--x-o:.5`) compile to `0.5` instead of a negative value or an empty rule. `0.5` remains the recommended form.
+- **Fixed:** `w-var(--x-w)` and other `-var(…)` values compile, fallbacks included.
+- **Added:** `display-webkit-box` / `d-webkit-box`.
 
+### 1.5.2
 
+- **Fixed:** `grid-column` and `grid-row` keep a negative number after `/` (`gc-1/-1` → `1 / -1`).
+- **Fixed:** keyframes are written once instead of on every re-render, and single-stop keyframes accept `@0[…]`, `@0-[…]` and `@50%[…]`.
+- **Added:** `cursor-grab` and other cursor keywords.
 
+---
 
+## License
+
+See [LICENSE](LICENSE).
