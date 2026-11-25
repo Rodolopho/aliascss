@@ -6,7 +6,7 @@ export interface MediaConfig {
 }
 
 const target: MediaTarget = {
-  print: '@media print',
+  // print: '@media print',
   '@print': '@media print',
 
   '@hover-capable': '@media screen and (hover: hover)',
@@ -46,24 +46,25 @@ const target: MediaTarget = {
   '@contrast-more': '@media (prefers-contrast: more)',
   '@data-reduce': '@media (prefers-reduced-data: reduce)',
 
-  xs: '@media (max-width: 575.99px)',
+  // xs: '@media (max-width: 575.99px)',
   '@xs': '@media (max-width: 575.99px)',
 
   // NOTE: bare `sm` collides with the `sm` (scroll-margin) property alias:
   // `sm-10px` is read as a media scope. Prefer `@sm` in authored classes.
-  sm: '@media (min-width: 576px)',
+
+  // sm: '@media (min-width: 576px)',
   '@sm': '@media (min-width: 576px)',
 
-  md: '@media (min-width: 768px)',
+  // md: '@media (min-width: 768px)',
   '@md': '@media (min-width: 768px)',
 
-  lg: '@media (min-width: 992px)',
+  // lg: '@media (min-width: 992px)',
   '@lg': '@media (min-width: 992px)',
 
-  xl: '@media (min-width: 1200px)',
+  // xl: '@media (min-width: 1200px)',
   '@xl': '@media (min-width: 1200px)',
 
-  xxl: '@media (min-width: 1408px)',
+  // xxl: '@media (min-width: 1408px)',
   '@xxl': '@media (min-width: 1408px)',
 
   dark: '@media (prefers-color-scheme: dark)',

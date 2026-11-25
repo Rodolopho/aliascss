@@ -1,3 +1,5 @@
+import compileDashedIdent, { isDashedIdentProperty } from './compilers/dashedIdent.js';
+
 type Property = {
     alias?:string,
     property?: string,
@@ -144,6 +146,7 @@ export  default function getPropertyAndValue(
         // check for type='group'
         if(property.hasOwnProperty('type') && property.type==="group"){
             const valuePortion=className.replace(propertyKey,'');
+           
             if(property.hasOwnProperty('groups') && property.groups.hasOwnProperty(valuePortion.replace(/^-/,''))){
                 return property.groups[valuePortion.replace(/^-/,'')];
             }
@@ -152,6 +155,15 @@ export  default function getPropertyAndValue(
 
         // --End of Group type
         const prop=property.property?property.property:propertyKey;
+
+            // Properties whose values are --names, not CSS variables (anchor-name, timelines, …)
+            
+            if(isDashedIdentProperty(prop)){
+               
+                const value=compileDashedIdent(prop, className.replace(propertyKey, ''));
+               
+                if(value) return bool?[prop,value]:prop+":"+value;
+            }
 
             // Case 2: CSS Variables
             if (/--var--/.test(className)) {
@@ -272,11 +284,10 @@ export  default function getPropertyAndValue(
                     return bool?[prop,val]:prop+":"+val;
                 }else{
                     
-                    const asWritten = valuePortion.replace(/^-/,'');
+                    const asWritten = valuePortion.replace(/^-/, '');
+                    if (!asWritten) return bool ? [null, null] : null;   // "fs", "adu", "c": a property with no value is not a class
                     console.warn(`AliasCSS: "${className}": couldn't compile the value "${asWritten}", used it as written`);
-                    const v = asWritten ? asWritten : 'initial  /* ***Warning:Might not be Valid value *** */';
-                    // (the old one-liner returned only the value: `prop + ":" + x ? x : …` parses as `(prop + ":" + x) ? x : …`)
-                    return bool ? [prop, v] : prop + ":" + v;
+                    return bool ? [prop, asWritten] : prop + ":" + asWritten;
                 }
             }else{
                 // Saving Static Value 

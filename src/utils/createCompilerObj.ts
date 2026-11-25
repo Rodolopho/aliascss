@@ -29,7 +29,23 @@ export default (key:string,compiler:Property)=>{
     return [dynamicCompilerObj,staticCompilerObj]
 }
 
-export function staticValueCompiler(property:string,alias:string|boolean=false,values:string[]){
+export function staticValueCompiler(property: string, alias: string | boolean = false, values: string[]) {
+    const result: { [key: string]: string } = {};
+    values.forEach((value) => {
+        const parts = value.split(':');
+        const val = parts[0].trim();
+        if (!val) return;                          // '' placeholder: no class, no empty declaration
+        parts.forEach((part) => {
+            const each = part.trim();
+            if (!each || /\s/.test(each)) return;  // a value with spaces can't be a class; its short code still is
+            result[`${property}-${each}`] = `${property}:${val}`;
+            if (alias) result[`${alias}-${each}`] = `${property}:${val}`;
+        });
+    });
+    return result;
+}
+
+export function oldstaticValueCompiler(property:string,alias:string|boolean=false,values:string[]){
     const result:{[key:string]:string}={};
     if(values.length){
         values.forEach((value)=>{

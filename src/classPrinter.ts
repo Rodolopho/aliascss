@@ -1,6 +1,6 @@
-import { compiler as statementMaker} from './returnStatement-bk-291026.js';
+import { compiler as statementMaker} from './returnStatement.js';
 import config from './config.js';
-import { splitByCommaOutsideParens} from './utils/helper.js';
+import { parseKeyframeStep, splitByCommaOutsideParens } from './utils/helper.js';
 // import mapRawAttributeNames from './utils/browser-helper.js';
 export default statementMaker;
 type ClassPrinter = { [key: string]: any };
@@ -114,27 +114,37 @@ export let classPrinter: ClassPrinter = {
           //       //  return true;
           //     }
           //  }  
-          if (testRegExpKF.test(each.name)) {
-  const key = each.name.replace(testRegExpKF, '');          // already lower-case (HTML does that)
-  const name = this.kfNames[key] ?? key;
-  const doneKey = name + '\u0000' + each.value;
-  if (!this.doneKeyframes.has(doneKey)) {                   // add once, like doneGroups
-    this.doneKeyframes.add(doneKey);
-    const returnPnV = (e: string[]) => e.map((i) => statementMaker.make(i, undefined, true)).join(';');
-    let steps = '';
-    each.value.trim().split(/\s+/).forEach((step: string) => {
-      try {
-        // @0[…]  @0-[…]  @50%[…]  @[0,25,50][…]  @[0,25,50]-[…]
-        const m = step.match(/^@(\[[\d.,%]+\]|[\d.]+%?)-?(\[.*\])$/);
-        if (!m) throw new Error('expected @50[...] or @[0,50][...]');
-        const at = m[1].replace(/[\[\]%]/g, '');            // "0,25,50"
-        steps += ` ${at.split(',').map((s) => s + '%').join(',')} {${returnPnV(
-          splitByCommaOutsideParens(m[2].replace(/^\[|\]$/g, ''))
-        )}}`;
-      } catch (error) {
-        console.log('invalid Entry for AliasCSS keyframes processor : ' + step, error);
+      if (testRegExpKF.test(each.name)) {
+      const key = each.name.replace(testRegExpKF, '');          // already lower-case (HTML does that)
+      const name = this.kfNames[key] ?? key;
+      const doneKey = name + '\u0000' + each.value;
+      if (!this.doneKeyframes.has(doneKey)) {                   // add once, like doneGroups
+        this.doneKeyframes.add(doneKey);
+        const returnPnV = (e: string[]) => e.map((i) => statementMaker.make(i, undefined, true)).join(';');
+        let steps = '';
+   
+    each.value.trim().split(/\s+/).forEach((entry) => {
+      // @50[…]  @50-[…]  @50%[…]  @[0,25,50][…]  @50-o-0  @[0,25]-o-0
+      const step = parseKeyframeStep(entry);
+      if (!step) {
+        console.log('invalid Entry for AliasCSS keyframes processor : ' + entry + '(expected @50[…], @50class or @[0,50]class)');
+        return;
       }
+      steps += ` ${step.at} {${returnPnV(step.classes)}}`;
     });
+    // each.value.trim().split(/\s+/).forEach((step: string) => {
+    //   try {
+    //     // @0[…]  @0-[…]  @50%[…]  @[0,25,50][…]  @[0,25,50]-[…]
+    //     const m = step.match(/^@(\[[\d.,%]+\]|[\d.]+%?)-?(\[.*\])$/);
+    //     if (!m) throw new Error('expected @50[...] or @[0,50][...]');
+    //     const at = m[1].replace(/[\[\]%]/g, '');            // "0,25,50"
+    //     steps += ` ${at.split(',').map((s) => s + '%').join(',')} {${returnPnV(
+    //       splitByCommaOutsideParens(m[2].replace(/^\[|\]$/g, ''))
+    //     )}}`;
+    //   } catch (error) {
+    //     console.log('invalid Entry for AliasCSS keyframes processor : ' + step, error);
+    //   }
+    // });
     if (steps) this.appendToStyleTag('@keyframes ' + name + '{\n' + steps + '\n}');
   }
 }  

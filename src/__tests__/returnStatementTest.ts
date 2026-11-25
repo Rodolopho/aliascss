@@ -4,7 +4,7 @@ import { describe, test, expect } from '@jest/globals';
 const config={
     media:{
         prefix:{
-            'hd':'@media(max-width:4000px)'
+            '@hd':'@media(max-width:4000px)'
         },
         
         },
@@ -72,10 +72,10 @@ describe("Test Return statement",()=>{
          expect(statement.make('m-1.5rem-40%--20px')).toBe('.m-1\\.5rem-40\\%--20px{margin: 1.5rem 40% -20px}')
     })
     test("Return statement media",()=>{
-         expect(statement.make('xs-bgc-red')).toBe('@layer xs{ @media (max-width: 575.99px) {.xs-bgc-red{background-color:red}}}')
+         expect(statement.make('@xs-bgc-red')).toBe('@layer xs{ @media (max-width: 575.99px) {.\\@xs-bgc-red{background-color:red}}}')
     })
     test("Return statement media with as",()=>{
-         expect(statement.make('xs-bgc-red--as-Grid')).toBe('@layer xs{ @media (max-width: 575.99px) {.Grid{background-color:red}}} \n')
+         expect(statement.make('@xs-bgc-red--as-Grid')).toBe('@layer xs{ @media (max-width: 575.99px) {.Grid{background-color:red}}} \n')
     })
     test("Return statement media nested single",()=>{
          expect(statement.make('@[xs]-bgc-red')).toBe('@layer xs{ @media (max-width: 575.99px) {.\\@\\[xs\\]-bgc-red{background-color:red}}}')
@@ -87,7 +87,7 @@ describe("Test Return statement",()=>{
          expect(statement.make('--h-bgc-red')).toBe('.--h-bgc-red:hover{background-color:red}')
     })
     test("Return statement custom config media",()=>{
-         expect(statement.make('hd-bgc-red')).toBe('@media(max-width:4000px){ .hd-bgc-red{background-color:red}}')
+         expect(statement.make('@hd-bgc-red')).toBe('@media(max-width:4000px){ .\\@hd-bgc-red{background-color:red}}')
     })
     test("Return statement  custom compiler extend",()=>{
          expect(statement.make('box-shadow--shadow-xs')).toBe('.box-shadow--shadow-xs{box-shadow: var(--shadow-xs)}');
@@ -155,5 +155,11 @@ background:var(--primary-button);
       test("Return statement &",()=>{
          expect(statement.make('__.(check.error-new)&-bgc-red')).toBe(' .check.error-new  > .__\\.\\(check\\.error-new\\)\\&-bgc-red{background-color:red}')
      })
+
+      test("Return statement --name",()=>{
+         expect(statement.make('position-try--x-try')).toBe('.position-try--x-try{position-try:--x-try}')
+     })
      
 })
+
+//

@@ -25,11 +25,11 @@ describe('Length',()=>{
     })
 
     test('Length by-span-number',()=>{
-         expect(lenByNumPer('-auto-flow-by-1fr-1fr-1fr')).toBe(' auto-flow / 1fr 1fr 1fr');
+         expect(lenByNumPer('-auto-flow-by-1fr-1fr-1fr')).toBe('auto-flow / 1fr 1fr 1fr');
     })
 
     test('Length by-span-number',()=>{
-         expect(lenByNumPer('-auto-flow-dense-by-1fr-1fr-1fr')).toBe(' auto-flow dense / 1fr 1fr 1fr');
+         expect(lenByNumPer('-auto-flow-dense-by-1fr-1fr-1fr')).toBe('auto-flow dense / 1fr 1fr 1fr');
     })
     test('Length by-span-number',()=>{
          expect(lenByNumPer('-1fr-1fr-by-auto-flow')).toBe(' 1fr 1fr / auto-flow');

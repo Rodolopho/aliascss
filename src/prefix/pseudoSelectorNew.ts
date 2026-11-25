@@ -1,5 +1,6 @@
 import prefix, { createRegexForPseudo } from './PseudoPrefixNew.js';
 import extractPrefix from './extractPrefix.js';
+import { splitTopLevel } from '../utils/helper.js';
 
 // ---------------------------------------------------------------------------
 // Built once at module load, not on every call
@@ -51,7 +52,10 @@ export default function PseudoEleStateNew(data: string): string[] | null {
         if (!parts) return null;
         const [inner, rest] = parts;
         if (!inner) return [rest, ''];
-        const [result] = extractPrefix(inner + '-display-none');
+        // Inside ( ), a bare word is an element: nav → _nav, h1,h2 → _h1,_h2
+    const args = splitTopLevel(inner).map((a) => (/^[a-zA-Z]/.test(a) ? '_' + a : a)).join(',');
+    const [result] = extractPrefix(args + '-display-none');
+        // const [result] = extractPrefix(inner + '-display-none');
         return [rest, `${prefix['-' + fn[1]]}(${result})`];
     }
 

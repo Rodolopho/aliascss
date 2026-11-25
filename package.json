@@ -1,12 +1,13 @@
 {
   "name": "aliascss",
-  "version": "1.5.3",
+  "version": "1.5.5",
   "description": "AliasCSS  is a CSS post processor.",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
   "bin": "bin/aliascss.js",
   "type": "module",
   "typings": "dist/index.d.ts",
+  "files": ["lib", "dist", "bin", "llms.txt", "README.md", "LICENSE", "CHANGELOG.md"],
   "scripts": {
     "test": "jest --config jestconfig.json",
     "build": "tsc",

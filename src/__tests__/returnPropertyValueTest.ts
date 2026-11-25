@@ -91,6 +91,10 @@ describe('Return property and value test',()=>{
      test('getProperty and Value   value as function transform  ',()=>{
         expect(getPropertyAndValue('margin-inline-start(20px)',compilerObj,staticClassNames,{},extractProperty,true)?.toString()).toBe(['margin-inline-start','20px'].toString())
     })
+
+     test('getProperty and Value   --name  ',()=>{
+        expect(getPropertyAndValue('position-try--x-try',compilerObj,staticClassNames,{},extractProperty,true)?.toString()).toBe(['position-try','--x-try'].toString())
+    })
     // test('getProperty and Value  css-var Test return array when true is passed',()=>{
     //     expect(getPropertyAndValue('ring--red',compilerObj,staticClassNames,{},extractProperty,true)?.toString()).toBe(['background-color','var(--red)'].toString())
     // })

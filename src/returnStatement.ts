@@ -197,9 +197,9 @@ export const compiler:{
         // workingClassName=workingClassName.replace(/[_][\.]([a-zA-Z])/g,(s,e)=>"_"+'ACSS').replace(/[.]/g,"d").replace(/[%]/g,'p')
 
         // 3.  Process --important flag
-        if(/(-i|--important)$/.test(className)){
+        if(/(--imp|--important)$/.test(className)){
             important=' !important';
-            workingClassName=workingClassName.replace(/(-i|--important)$/,'');
+            workingClassName=workingClassName.replace(/(--imp|--important)$/,'');
         }
         // 4.  process Pseudo State
         const prefixPseudoElementAttribute=extractPrefix(workingClassName);

@@ -9,7 +9,7 @@ import postcssDiscardDuplicates from "postcss-discard-duplicates";
 import cssnano from "cssnano";
 import chokidar from "chokidar";
 import sortMediaQueries from "postcss-sort-media-queries";
-import { splitByCommaOutsideParens } from "../utils/helper.js";
+import { parseKeyframeStep, splitByCommaOutsideParens } from "../utils/helper.js";
 
 const init: { [key: string]: any } = {
   classList: [],
@@ -172,25 +172,43 @@ export function groupStatement(name: string, classNames: string, statementMaker:
 //   });
 //   return kfStatement + "\n}\n";
 // }
+
+
+
 export function keyframesStatement(name: string, timeLine: string, statementMaker: { make: (a: string, b?: string | null, c?: boolean) => string }) {
-  let kfStatement = "@keyframes " + name + "{\n";
   const returnPnV = (e: string[]) => e.map((i) => statementMaker.make(i, null, true)).join(";");
-  const split = timeLine.trim().split(/\s+/);
-  split.forEach((each: string) => {
-    try {
-      // @0[…]  @0-[…]  @[0,25,50][…]  @[0,25,50]-[…]
-      const m = each.match(/^@(\[[\d,\s%]+\]|[\d.]+)-?(\[.*\])$/);
-      if (!m) throw new Error("expected @50[...] or @[0,50][...]");
-      const at = m[1].replace(/[\[\]\s%]/g, "");          // "0,25,50"
-      kfStatement += ` ${at.split(",").map((s) => s + "%").join(",")} {${returnPnV(
-        splitByCommaOutsideParens(m[2].replace(/^\[|\]$/g, ""))
-      )}}`;
-    } catch (error) {
-      console.error("Not a valid entry for AliasCSS keyframes processor : " + each, error);
+  let steps = "";
+  timeLine.trim().split(/\s+/).forEach((each) => {
+    // @50[…]  @50-[…]  @50%[…]  @[0,25,50][…]  @50-o-0  @[0,25]-o-0
+    const step = parseKeyframeStep(each);
+    if (!step) {
+      console.error("Not a valid entry for AliasCSS keyframes processor : " + each + " (expected @50-[…], @50-class or @[0,50]-class)");
+      return;
     }
+    steps += ` ${step.at} {${returnPnV(step.classes)}}`;
   });
-  return kfStatement + "\n}\n";
+  // no valid step: write nothing rather than an empty @keyframes
+  return steps ? "@keyframes " + name + "{\n" + steps + "\n}\n" : "";
 }
+// export function keyframesStatement(name: string, timeLine: string, statementMaker: { make: (a: string, b?: string | null, c?: boolean) => string }) {
+//   let kfStatement = "@keyframes " + name + "{\n";
+//   const returnPnV = (e: string[]) => e.map((i) => statementMaker.make(i, null, true)).join(";");
+//   const split = timeLine.trim().split(/\s+/);
+//   split.forEach((each: string) => {
+//     try {
+//       // @0[…]  @0-[…]  @[0,25,50][…]  @[0,25,50]-[…]
+//       const m = each.match(/^@(\[[\d,\s%]+\]|[\d.]+)-?(\[.*\])$/);
+//       if (!m) throw new Error("expected @50[...] or @[0,50][...]");
+//       const at = m[1].replace(/[\[\]\s%]/g, "");          // "0,25,50"
+//       kfStatement += ` ${at.split(",").map((s) => s + "%").join(",")} {${returnPnV(
+//         splitByCommaOutsideParens(m[2].replace(/^\[|\]$/g, ""))
+//       )}}`;
+//     } catch (error) {
+//       console.error("Not a valid entry for AliasCSS keyframes processor : " + each, error);
+//     }
+//   });
+//   return kfStatement + "\n}\n";
+// }
 
 export async function createCSSFileByFile(file: string, bool: boolean = false) {
   const [gbContent, content, module] = compileFile(file, config, statementMaker, init.classList);

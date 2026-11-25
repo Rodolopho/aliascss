@@ -5,3 +5,12 @@ public
 .npmignore
 experiments
 ui-dev
+return-old.bk.zip
+dashed-ident.patch
+docc.md
+old-custom-compilers.js
+ts-22.js
+ts.js
+READMEEditing.md
+aliascss.config.bk.js
+prebuild.ts.bk

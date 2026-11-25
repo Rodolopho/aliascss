@@ -143,7 +143,32 @@ export function splitTopLevel(str: string): string[] {
 }
 
 // Join prefix + item. A combinator item (starts with "_") is attached directly.
-export const joinGroupItem = (prefix: string, item: string) =>
-    prefix && item.startsWith('_')
-        ? prefix + item
-        : (prefix + '-').replace(/--$/, '-') + item.replace(/^--/, '-');
+
+export const joinGroupItem = (prefix: string, item: string): string => {
+    if (prefix && item.startsWith('_')) return prefix + item;
+    if (/^-[a-z]/i.test(item)) return prefix + item;   // -webkit-…, -moz-…: the item's own dash is the joiner
+    return (prefix + '-').replace(/--$/, '-') + item.replace(/^--/, '-');
+};
+
+// Parse one keyframes step written as @<stops><styles>:
+//   stops:  25 | 25% | 12.5 | [0,25,50] | [0,50%]
+//   styles: [class,class]   a group (commas inside ( ) are kept)
+//           class           a single class, taken as written
+//   An optional "-" separates the stops from the styles: @25dn = @25-dn, @25[o-0] = @25-[o-0].
+//   "--" right after the stops starts a CSS variable: @25--x-angle:90deg.
+export function parseKeyframeStep(step: string): { at: string; classes: string[] } | null {
+  const m = step.match(/^@(\[[\d.,%]+\]|[\d.]+%?)(.+)$/);
+  if (!m) return null;
+
+  const stops = m[1].replace(/[\[\]%]/g, '').split(',');
+  if (!stops.every((s) => /^\d+(\.\d+)?$/.test(s))) return null;
+
+  let body = m[2];
+  if (body.startsWith('-') && !body.startsWith('--')) body = body.slice(1); // optional separator
+  if (!body || (/^[\d.%-]/.test(body) && !body.startsWith('--'))) return null;
+
+  const classes = body.startsWith('[') && body.endsWith(']')
+    ? splitByCommaOutsideParens(body.slice(1, -1))
+    : [body];
+  return classes.length ? { at: stops.map((s) => s + '%').join(','), classes } : null;
+}        

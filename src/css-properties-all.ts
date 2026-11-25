@@ -1,4 +1,3 @@
-
 import config from './config.js';
 import length , {lenByNumPer} from './compilers/length.js';
 import color from './compilers/color.js';
@@ -16,7 +15,7 @@ import transform from './compilers/transform.js';
 import transition from './compilers/transition.js';
 import font from './compilers/font.js';
 import { repeat } from './utils/cssFunc.js';
-import { compiler } from './returnStatement-bk-291026.js';
+import { compiler } from './returnStatement.js';
 
 const style=config.styles; // ['dotted:d','dashed:da:d2','solid:s','double:db:d3','groove:g','ridge:ri:r','inset:i','outset:o','none:n','hidden:h']; 
 const width=config.widths; // ['medium:m','thin:t','thick:th:t2'];
@@ -32,6 +31,13 @@ const gridBy=(value:string)=>value
   .replace(/[-]?(span|[-]?[\d]+)[-]?/g,' $1 ')
   .replace(/[-]?Minus[\s]*/g,'-');
 
+  const positionOffset=(value:string)=>value
+    .replace(/^-/,'')                    // the separator dash
+    .replace(/__/g,',')                  // layers
+    .replace(/(?<=[^-,])-/g,' ')         // a dash after a value is a space; a dash after a dash or comma is a minus
+    .replace(/(\d)d(\d)/g,'$1.$2')       // 0d5 → 0.5
+    .replace(/(\d)p(?=[\s,]|$)/g,'$1%')  // 50p → 50%
+    .replace(/,/g,', ').replace(/\b([xy]) (start|end)\b/g,'$1-$2');   // keep x-start, y-end… whole
 
 type Property = {
     alias?:string,
@@ -91,7 +97,7 @@ const cssProps:{
     alias:'ac',
     type:'s',
     compiler:(value:string)=>value.replace(/^-/,'').replace(/-(safe|unsafe|first|last|baseline)/g,' $1'),
-    values:['start:s', 'end:e', 'normal:n','baseline:b:bl','stretch:s','center:c','flex-start:fs','flex-end:fe','space-between:sb','space-around:sa','space-evenly:se'],
+    values:['start:s', 'end:e', 'normal:n','baseline:b:bl','stretch:s2|sh','center:c','flex-start:fs','flex-end:fe','space-between:sb','space-around:sa','space-evenly:se'],
 },
 'align-items':{// checked
     alias:'ai',
@@ -106,7 +112,7 @@ const cssProps:{
     values:['auto:a','anchor-center:ac','stretch:s','center:c','flex-start:fs','flex-end:fe','baseline:b'],
 },
 'alignment-baseline':{
-    alias:'ab',
+    // alias:'ab',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'s',
     // compiler:'',
     values:['auto','baseline','before-edge','text-before-edge',
@@ -136,7 +142,7 @@ const cssProps:{
     values:[],
 },
 'animation-composition':{
-    'alias':'anc',
+    // 'alias':'anc',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (ac)
     compiler:(value:string)=>value.replace(/[-_]/g,' ')
 
 },
@@ -147,7 +153,7 @@ const cssProps:{
     values:[],
 },
 'animation-direction':{// checked
-    alias:'ad',
+    // alias:'ad',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'s',
     // compiler:'',
     values:['normal:n','reverse:r','alternate:a','alternate-reverse:ar'],
@@ -189,7 +195,7 @@ const cssProps:{
     values:['linear:l','ease:e','ease-in:ei','ease-out:eo','ease-in-out:eio','step-start:ss','step-end:se'],
 },
 'animation-timeline':{
-    alias:'at',
+    // alias:'at',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'d',
     compiler:(values:string)=>{
         let result='';
@@ -212,7 +218,7 @@ const cssProps:{
     values:['auto:a','none:n','view():view:v','scroll():scroll:s',]
 },
 'animation-range':{
-    'alias':'ar2',
+    // 'alias':'ar',
     compiler:(value:string)=>value.replace(/-/g,' ').replace(/([\d])[p][\s]/,'$1% ').replace(/([\d])[p]$/,'$1%'),
 },
 'animation-range-end':{
@@ -267,16 +273,17 @@ const cssProps:{
     values:[],
 },
 'background-attachment':{// checked
-    alias:'bga',
+    // alias:'bga',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (ba)
     type:'s',
      compiler:(value:string)=>value.replace(/^-/,'').replace(/-/g,', '),
     values:['scroll:s','fixed:f','local:l'],
 },
 'background-blend-mode':{// checked
-    alias:'bgbm',
+    // alias:'bgbm',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (bbm)
     type:'s',
-    compiler:(value:string)=>value.replace(/^-/,'').replace(/(-|__)/g,', ').replace(/color,[\s]dodge/g,'color-dodge'),
-    values:['normal:nl','multiply:m','screen:s','overlay:o','darken:d','lighten:l','color-dodge:cd','saturation:sa:s2','color:c','luminosity:lu:l2'],
+    // compiler:(value:string)=>value.replace(/^-/,'').replace(/(-|__)/g,', ').replace(/color,[\s]dodge/g,'color-dodge').replace(/color,[\s]burn/g,'color-burn'),
+    // values:['normal:nl','multiply:m','screen:s','overlay:o','darken:d','lighten:l','color-dodge:cd','saturation:sa:s2','color:c','luminosity:lu:l2'],
+    values:mode,
 },
 'background-clip':{
     alias:'bgcl',
@@ -305,7 +312,7 @@ const cssProps:{
     values:['none:n'],
 },
 'background-origin':{
-    alias:'bgo',
+    // alias:'bgo',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (bo)
     type:'s',
     // compiler:'',
     values:['padding-box:pb','border-box:bb','content-box:cb'],
@@ -314,19 +321,19 @@ const cssProps:{
     alias:'bgp',
     type:'d',
     // compiler:length,
-    compiler:(value)=>value.replace(/-/g,' ').replace(/(\d)d(\d)/g,'$1.$2').replace(/__/g,', ').replace(/([\d])p([\s,])/g,"$1%$2 ").replace(/([\d])p$/,"$1%"),
+    compiler: positionOffset,// (value)=>value.replace(/-/g,' ').replace(/(\d)d(\d)/g,'$1.$2').replace(/__/g,', ').replace(/([\d])p([\s,])/g,"$1%$2 ").replace(/([\d])p$/,"$1%"),
     values:['bottom:b','bottom center:bc','bottom left:bl','bottom right:br','center:c','center bottom:cb','center center:cc','center top:ct','left:l','left bottom:lb','left center:lc','left top:lt','right:r','right bottom:rb','right center:rc','right top:rt','top:t','top center:tc','top left:tl','top right:tr'],
 },  
 'background-position-x':{// checked
-    alias:'bgpx',
+    // alias:'bgpx',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (bpx)
     type:'d',
-     compiler:(value)=>value.replace(/-/g,' ').replace(/(\d)d(\d)/g,'$1.$2').replace(/__/g,', ').replace(/([\d])p([\s,])/g,"$1%$2 ").replace(/([\d])p$/,"$1%"),
+     compiler:positionOffset, // (value)=>value.replace(/-/g,' ').replace(/(\d)d(\d)/g,'$1.$2').replace(/__/g,', ').replace(/([\d])p([\s,])/g,"$1%$2 ").replace(/([\d])p$/,"$1%"),
     values:['right:r','left:l','center:c'],
 },
 'background-position-y':{// checked
-    alias:'bgpy',
+    // alias:'bgpy',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (bpy)
     type:'d',
-     compiler:(value)=>value.replace(/-/g,' ').replace(/(\d)d(\d)/g,'$1.$2').replace(/__/g,', ').replace(/([\d])p([\s,])/g,"$1%$2 ").replace(/([\d])p$/,"$1%"),
+     compiler:positionOffset, // (value)=>value.replace(/-/g,' ').replace(/(\d)d(\d)/g,'$1.$2').replace(/__/g,', ').replace(/([\d])p([\s,])/g,"$1%$2 ").replace(/([\d])p$/,"$1%"),
     values:['top:t','center:c','bottom:b'],
 },
 'background-repeat':{
@@ -335,10 +342,10 @@ const cssProps:{
     // compiler:'',
     compiler:(value:string)=>value.replace(/^-/,'').replace(/__/g,' '),
     values:['repeat:r','repeat-x:rx','repeat-y:ry','round:ro','space:s','no-repeat:nr',
-        'repeat repeat:rr','repeat space:rs','repeat round:rro','repeat no-repeat:rnr',
-        'space repeat:sr','space space:ss','space round:sro','space no-repeat:snr',
-        'round repeat:ror','round space:ros','round round:roro','round no-repeat:ronr',
-        'no-repeat repeat:nrr','no-repeat space:nrs','no-repeat round:nrro','no-repeat no-repeat:nrnr'
+        'repeat repeat:repeat-repeat:rr','repeat space:repeat-space:rs','repeat round:repeat-round:rro','repeat no-repeat:repeat-no-repeat:rnr',
+        'space repeat:space-repeat:sr','space space:space-space:ss','space round:space-round:sro','space no-repeat:space-no-repeat:snr',
+        'round repeat:round-repeat:ror','round space:round-space:ros','round round:round-round:roro','round no-repeat:round-no-repeat:ronr',
+        'no-repeat repeat:no-repeat-repeat:nrr','no-repeat space:no-repeat-space:nrs','no-repeat round:no-repeat-round:nrro','no-repeat no-repeat:no-repeat-no-repeat:nrnr'
     ],
 },
 'background-size':{
@@ -355,12 +362,12 @@ const cssProps:{
     values:['auto:a','contain:c','cover:co'],
 },
 // 'bleed':{},
-'block-overflow':{
-    alias:'',
-    type:'d',
-    compiler:(value:string)=>value.replace(/^-/,''),
-    values:['clip:c','ellipsis:e']
-},
+// 'block-overflow':{
+//     alias:'',
+//     type:'d',
+//     compiler:(value:string)=>value.replace(/^-/,''),
+//     values:['clip:c','ellipsis:e']
+// },
 'block-size':{// checked need update on fit-content(15px)
     alias:'',// border-spacing-bs
     type:'d',
@@ -377,7 +384,7 @@ const cssProps:{
     alias:'',
     type:'d',
     compiler:border,
-    values:[''],
+    values:['none:n','0'],
 },
 'border-block-color':{
     alias:'',
@@ -437,7 +444,7 @@ const cssProps:{
     alias:'bb',
     type:'d',
     compiler:border,
-    values:[''],
+    values:['none:n','0'],
 },
 'border-bottom-color':{
     alias:'bbc',
@@ -469,11 +476,11 @@ const cssProps:{
     compiler:length,
     values:width,
 },
-'border-boundary':{
-    alias:'',
-    type:'s',
-    'values':['none:n','parent:p','display:d']
-},
+// 'border-boundary':{
+//     alias:'',
+//     type:'s',
+//     'values':['none:n','parent:p','display:d']
+// },
 'border-collapse':{
     alias:'',
     type:'s',
@@ -551,10 +558,10 @@ const cssProps:{
     values:[''],
 },
 'border-inline':{
-    alias:'bi',
+    // alias:'bi',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'d',
     compiler:border,
-    values:[''],
+    values:['none:n','0'], 
 },
 'border-inline-color':{ 
     alias:'bic',
@@ -614,7 +621,7 @@ const cssProps:{
     alias:'bl',
     type:'d',
     compiler:border,
-    values:[''],
+    values:['none:n','0'],
 },
 'border-left-color':{
     alias:'blc',
@@ -644,7 +651,7 @@ const cssProps:{
     alias:'brt',
     type:'d',
     compiler:border,
-    values:[''],
+    values:['none:n','0'],
 },
 'border-right-color':{
     alias:'brc',
@@ -692,7 +699,7 @@ const cssProps:{
     alias:'bt',
     type:'d',
     compiler:border,
-    values:[''],
+    values:['none:n','0'],
 },
 'border-top-color':{
     alias:'btc',
@@ -743,7 +750,15 @@ const cssProps:{
     values:['slice:s','clone:c'],
 },
 'box-reflect':{// --- gradient
-    alias:'bxr',
+    // alias:'bxr',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (br)
+    property:'-webkit-box-reflect',
+    type:'d',
+    compiler:length,
+    values:['none:n','below:b','above:a','left:l','right:r'],
+},
+'-webkit-box-reflect':{// --- gradient
+    // alias:'bxr',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (br)
+    
     type:'d',
     compiler:length,
     values:['none:n','below:b','above:a','left:l','right:r'],
@@ -761,7 +776,7 @@ const cssProps:{
     values:['content-box:cb', 'border-box:bb'],
 },
 'break-after':{
-    alias:'ba',
+    // alias:'ba',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'s',
     // compiler:'',
     values:['auto:au','all','always:al','avoid:av','avoid-column:ac','avoid-page:ap','avoid-region:ar','column:c','left:l','page:p','recto:rec','region:reg','right:r','verso:v'],
@@ -769,14 +784,15 @@ const cssProps:{
 'break-before':{
     alias:'',
     type:'s',
-    // compiler:'',
+    // compiler:'', auto, avoid, avoid-page, avoid-column, avoid-region
     values:['auto:au','all','always:al','avoid:av','avoid-column:ac','avoid-page:ap','avoid-region:ar','column:c','left:l','page:p','recto:rec','region:reg','right:r','verso:v'],
 },
 'break-inside':{
     alias:'',// ----
     type:'s',
     // compiler:'',
-    values:['auto:au','all','always:al','avoid:av','avoid-column:ac','avoid-page:ap','avoid-region:ar','column:c','left:l','page:p','recto:rec','region:reg','right:r','verso:v'],
+    values:['auto:au','avoid:av','avoid-column:ac','avoid-page:ap','avoid-region:ar'],
+    
 },
 
 // ----------C--------
@@ -831,13 +847,13 @@ const cssProps:{
     values:['normal:n','dark:d','only dark:only-dark:od:o-d','light dark:light-dark:l-d:ld','only light:only-light:o-l:ol','light:l']
 },
 'column-count':{
-    alias:'cc',
+    // alias:'cc',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'d',
     compiler:length,
     values:['auto:a'],
 },
 'column-fill':{
-    alias:'cf',
+    // alias:'cf',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'s',
     // compiler:'',
     values:['auto:a','balance:b'],
@@ -846,13 +862,13 @@ const cssProps:{
     alias:'cg',
     type:'d',
     compiler:length,
-    values:['normal:n',...remUnits],
+    values:['normal:nl:n',...remUnits],
 },
 'column-rule':{
-    alias:'cr',
+    // alias:'cr',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix (it turned cr-card into CSS)
     type:'d',
     compiler:border,
-    values:[''],
+    values:['none:n','0'],
 },
 'column-rule-color':{
     alias:'crc',
@@ -873,19 +889,19 @@ const cssProps:{
     values:width,
 },
 'column-span':{
-    alias:'cs',
+    // alias:'cs',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'s',
     // compiler:'',
     values:['all:a','none:n'],
 },
 'column-width':{
-    alias:'cw',
+    // alias:'cw',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'d',
     compiler:length,
     values:['auto:a'],
 },
 'columns':{
-    alias:'cols',
+    // alias:'cols',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (c)
     type:'d',
     compiler:length,
     values:[''],
@@ -900,30 +916,30 @@ const cssProps:{
     alias:'',
     type:'d',
     compiler:length,
-    values:['none:n','auto:a']
+    values:['none:n']
 },
 'contain-intrinsic-height':{
     alias:'',
     type:'d',
     compiler:length,
-    values:['none:n','auto:a']
+    values:['none:n']
 },
 'contain-intrinsic-inline-size':{
     alias:'',
     type:'d',
     compiler:length,
-    values:['none:n','auto:a']
+    values:['none:n']
 },
 'contain-intrinsic-size':{
     alias:'',
     type:'d',
     compiler:length,
-    values:['none:n','auto:a']
+    values:['none:n']
 },'contain-intrinsic-width':{
     alias:'',
     type:'d',
     compiler:length,
-    values:['none:n','auto:a']
+    values:['none:n']
 },
 'container':{
      alias:'',
@@ -955,7 +971,7 @@ const cssProps:{
     values:['visible:v','hidden:h','auto:a']
 },
 'counter-increment':{
-    alias:'ci',
+    // alias:'ci',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'d',
     compiler:(value:string)=>value.replace(/^-/,'').replace(/[-]([-]?[\d])[-]?/g,' $1 '),
     values:['none:n'],
@@ -985,7 +1001,7 @@ const cssProps:{
  
 // ----------D--------
 'direction':{
-    alias:'dir',// --
+    // alias:'dir',// --  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (d)
     type:'s',
     // compiler:'',
     values:['ltr:l','rtl:r'],
@@ -994,7 +1010,7 @@ const cssProps:{
     alias:'d',
     type:'s',
     // compiler:'',
-    values:['-webkit-box:webkit-box:wb:box','block:b','compact:cp','container:c','contents:cont','flex:f','grid:g', 'inline:i','inline-block:ib',
+    values:['-webkit-box:webkit-box:wb:box','block:b','contents:cont','flex:f','grid:g', 'inline:i','inline-block:ib',
   'inline-flex:if','inline-grid:ig', 'inline-table:it',
   'list-item:li','none:n','run-in:ri','table:t','table-caption:tcap','table-cell:tcl','table-column:tc',
   'table-column-group:tcg','table-footer-group:tfg','table-header-group:thg','table-row:tr','table-row-group:trg'],
@@ -1002,7 +1018,7 @@ const cssProps:{
 
 // ----------E--------
 'empty-cells':{
-    alias:'ec',
+    // alias:'ec',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'s',
     // compiler:'',
     values:['hide:h','show:s'],
@@ -1039,10 +1055,10 @@ const cssProps:{
     // compiler:'',
     values:['row:r','row-reverse:rr','column:c','column-reverse:cr'],
 },
-'flex-flow':{// --incomplete
-    alias:'ffl',
+'flex-flow':{
+    // alias:'ffl',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (ff)
     type:'d',
-    compiler:(value:string)=>value.replace(/[-](w|n)/," $1"),
+    compiler:(value:string)=>value.replace(/^-/,'').replace(/-(?=(?:row|column|nowrap|wrap|balance)\b)/g,' '),
     values:[''],
 },
 'flex-grow':{
@@ -1090,7 +1106,7 @@ const cssProps:{
     
 },
 'font-kerning':{
-    alias:'fk',
+    // alias:'fk',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'s',
     // compiler:'',
     values:['auto:a','normal:nl:n2','none:n'],
@@ -1099,7 +1115,7 @@ const cssProps:{
     alias:'flo',
     type:'d',
     compiler:(value:string)=>value.replace(/(\w+)/,'"$1"'),
-    values:['normal|:nl'],
+    values:['normal:nl'],
 },
 'font-size':{
     alias:'fs',
@@ -1133,16 +1149,16 @@ const cssProps:{
     values:['none:n','weight:w',],
 },
 'font-variant':{// --need work
-    alias:'fv',
+    // alias:'fv',  // 1.5.4 drop: rarely used (3 uses); a 2-letter alias takes a common name prefix
     type:'s',
     // compiler:'',
     values:['normal:nl','small-caps:sc'],
 },
 'font-variant-alternates':{// --need work
     alias:'fva',
-    type:'',
+    type:'s',
     // compiler:'',
-    values:[''],
+    values:['normal:nl', 'historical-forms:hf'],
 },
 'font-variant-caps':{
     alias:'fvc',
@@ -1152,9 +1168,9 @@ const cssProps:{
 },
 'font-variant-east-asian':{// --
     alias:'fvea',
-    type:'',
+    type:'s',
     // compiler:'',
-    values:[''],
+    values:['normal:nl', 'jis78', 'jis83', 'jis90', 'jis04', 'simplified:s', 'traditional:t', 'full-width:fw', 'proportional-width:pw', 'ruby:r'],
 },
 'font-variant-ligatures':{
     alias:'fvl',
@@ -1209,10 +1225,10 @@ const cssProps:{
     alias:'g',
     type:'d',
     compiler:length,
-    values:['none:n',...remUnits],
+    values:['normal:nl:n',...remUnits],
 },
 'grid':{// ---need work
-    alias:'gd',
+    // alias:'gd',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'d',
     compiler:(value:string)=>repeat(value).replace(/[-]?(minmax)-(min-content|max-content|auto|\w+)-(min-content|max-content|auto|\w+)/g," $1($2 , $3 ) ")
             .replace(/[-]?(fit-content)[-]([\w]+)/g, "$1( $2 ) ")
@@ -1294,7 +1310,7 @@ const cssProps:{
     alias:'gcg',
     type:'d',
     compiler:length,
-    values:['none:n',...remUnits],
+    values:['normal:nl:n',...remUnits],
 },
 'grid-column-start':{
     alias:'gcs',
@@ -1306,10 +1322,10 @@ const cssProps:{
     values:['auto:a'],
 },
 'grid-gap':{
-    alias:'gg',
+    // alias:'gg',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'d',
     compiler:lenByNumPer,
-    values:['none:n',...remUnits],
+    values:['normal:nl:n',...remUnits],
 },
 'grid-row':{
     alias:'gr',
@@ -1331,7 +1347,7 @@ const cssProps:{
     alias:'grg',
     type:'d',
     compiler:length,
-    values:['none:n',...remUnits],
+    values:['normal:nl:n',...remUnits],
 },
 'grid-row-start':{
     alias:'grs',
@@ -1342,7 +1358,7 @@ const cssProps:{
     values:['auto:a'],
 },
 'grid-template':{// ----
-    alias:'gt',
+    // alias:'gt',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'d',
     compiler:repeat,
     values:['none:n'],
@@ -1382,7 +1398,7 @@ const cssProps:{
 
 // ----------H--------
 'hanging-punctuation':{
-    alias:'hp',
+    // alias:'hp',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'d',
     compiler:(value:string)=>value.replace(/-e/g,'E').replace(/-/g,' ').replace(/E/g,'-e'),
     values:['none:n','first:f','last:l','force-end:fe','allow-end:ae'],
@@ -1402,19 +1418,19 @@ const cssProps:{
 
 // ----------I--------
 'image-orientation':{
-    alias:'io',
+    // alias:'io',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'s',
     // compiler:'',
     values:['none:n','from-image:fi'],
 },
 'image-rendering':{
-    alias:'ir',
+    // alias:'ir',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'s',
     // compiler:'',
     values:['auto:a','crisp-edges:ce','pixelated:p'],
 },
 'initial-letter':{
-    'alias':'il',
+    // 'alias':'il',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     compiler:(value:string)=>value.replace(/^-/,'').replace(/(\d)d(\d)/,'$1.$2'),
     values:['normal:nl']
 },
@@ -1430,18 +1446,18 @@ const cssProps:{
     compiler:length,
     values:['auto:a'],
 },
-'inset-area':{
-    alias:'ia',
-    values:['none:n','top left:top-left:tl','start end:start-end:se','block-start center:block-start-center:bsc',
-        'inline-start block-end:inline-start-block-end:isbe','x-start y-end:x-start-y-end:xsye',
-        'center y-self-end:center-y-self-end:cye','top span-left:top-span-left:tsl',
-        'center span-start:center-span-start:css','inline-start span-block-end:inline-start-span-block-end:issbe',
-        'y-start span-x-end:y-start-span-x-end:yssxe','top span-all:top-span-all:tsa','block-end span-all:block-end-span-all:besa',
-        'x-self-start span-all:x-self-start-span-all:xsssa','top:t', 'inline-start:is', 'center:c', 'span-all:sa','end:e'
-    ],
-},
+// 'inset-area':{
+//     // alias:'ia',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
+//     values:['none:n','top left:top-left:tl','start end:start-end:se','block-start center:block-start-center:bsc',
+//         'inline-start block-end:inline-start-block-end:isbe','x-start y-end:x-start-y-end:xsye',
+//         'center y-self-end:center-y-self-end:cye','top span-left:top-span-left:tsl',
+//         'center span-start:center-span-start:css','inline-start span-block-end:inline-start-span-block-end:issbe',
+//         'y-start span-x-end:y-start-span-x-end:yssxe','top span-all:top-span-all:tsa','block-end span-all:block-end-span-all:besa',
+//         'x-self-start span-all:x-self-start-span-all:xsssa','top:t', 'inline-start:is', 'center:c', 'span-all:sa','end:e'
+//     ],
+// },
 'inset-block':{
-    alias:'ib',
+    // alias:'ib',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'d',
     compiler:length,
     values:['auto:a'],
@@ -1496,7 +1512,7 @@ const cssProps:{
     // compiler:'',
     values:['legacy:le:l2','stretch:st:s2','start:s','left:l','center:c','end:e','right:r','flex-start:fs','flex-end:fe',
     'normal:nl','baseline:b','first baseline:first-baseline:fb','last baseline:last-baseline:lb','self-start:ss','self-end:se',
-    'unsafe:us','safe center:safe-center:sc','unsafe center:unsafe-center:uc','legacy right:legacy-right:lr',
+    'safe center:safe-center:sc','unsafe center:unsafe-center:uc','legacy right:legacy-right:lr',
     'legacy left:legacy-left:ll','legacy center:legacy-center:lc'],
 },
 'justify-self':{
@@ -1525,13 +1541,13 @@ const cssProps:{
     values:['normal:nl'],
 },
 'lighting-color':{
-    alias:'lc',
+    // alias:'lc',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'d',
     compiler:color,
     // values:[],
 },
 'line-break':{
-    alias:'lb',
+    // alias:'lb',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'s',
     // compiler:'',
     values:['auto:a','loose:l','normal:nl','strict:s','anywhere:aw:a2'],
@@ -1698,7 +1714,7 @@ const cssProps:{
 'mask-position':{
     alias:'',
     type:'d',
-    compiler:length,
+    compiler:positionOffset, // length,
     values:['top:t','right:r','bottom:b','left:l','center:c'],
 },
 'mask-repeat':{
@@ -1752,7 +1768,7 @@ const cssProps:{
     values:['max-content:xc','min-content:mc','none:n','fit-content:fc'],
 },
 'max-block-size':{
-    alias:'xbs',
+    // alias:'xbs',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (mbs)
     type:'d',
     compiler:length,
     values:['max-content:xc','min-content:mc','none:n'],
@@ -1767,25 +1783,25 @@ const cssProps:{
     alias:'',
     type:'d',
     compiler:length,
-    values:['max-content:xc','min-content:mc','none:n'],
+    values:['max-content:xc','min-content:mc'],
 },
 'min-inline-size':{
     alias:'',
     type:'d',
     compiler:length,
-    values:['max-content:xc','min-content:mc','none:n'],
+    values:['max-content:xc','min-content:mc'],
 },
 'min-height':{
     alias:'mh',
     type:'d',
     compiler:length,
-    values:['max-content:xc','min-content:mc','none:n','fit-content:fc'],
+    values:['max-content:xc','min-content:mc','fit-content:fc'],
 },
 'min-width':{
     alias:'mw',
     type:'d',
     compiler:length,
-    values:['max-content:xc','min-content:mc','none:n','fit-content:fc'],
+    values:['max-content:xc','min-content:mc','fit-content:fc'],
 },
 'mix-blend-mode':{
     alias:'mbm',
@@ -1804,7 +1820,7 @@ const cssProps:{
 'object-position':{
     alias:'',
     type:'d',
-    compiler:length,
+    compiler:positionOffset, // length,
     values:['top:t','left:l','center:c','bottom:b','right:r'],
 },
 // 'offset':{// --
@@ -1814,31 +1830,31 @@ const cssProps:{
 //     values:[''],
 // },
 'offset-anchor':{
-    alias:'ofa',
+    // alias:'ofa',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (oa)
     type:'d',
     compiler:length,
     values:['top:t','left:l','center:c','bottom:b','right:r','auto:a'],
 },
 'offset-distance':{
-    alias:'ofd',
+    // alias:'ofd',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (od)
     type:'s',
     compiler:length,
     values:[''],
 },
 'offset-path':{
-    alias:'ofp',
+    // alias:'ofp',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (op)
     type:'d',
     compiler:clipPath,
     values:[''],
 },
 'offset-position':{
-    alias:'ofpos',
+    // alias:'ofpos',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (op)
     type:'d',
-    compiler:length,
+    compiler:positionOffset, // length,
     values:[''],
 },
 'offset-rotate':{
-    alias:'ofr',
+    // alias:'ofr',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (or)
     type:'d',
     compiler:length,
     values:['auto:a','reverse:r'],
@@ -1856,7 +1872,7 @@ const cssProps:{
     values:[''],
 },
 'orphans':{
-    alias:'orp',
+    // alias:'orp',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (o)
     type:'s',
     compiler:length,
     values:[''],
@@ -1865,7 +1881,7 @@ const cssProps:{
     alias:'ol',
     type:'s',
     compiler:border,
-    values:['none:n','auto:a'],
+    values:['none:n','0','auto:a'],
 },
 'outline-color':{
     alias:'olc',
@@ -1883,7 +1899,7 @@ const cssProps:{
     alias:'ols',
     type:'s',
     // compiler:'',
-    values:style,
+    values:['dotted:d','dashed:da','solid:s','double:db','groove:g','ridge:ri','inset:i','outset:o','none:n'],
 },
 'outline-width':{
     alias:'olw',
@@ -1903,7 +1919,7 @@ const cssProps:{
     values:['content-box:cb','padding-box:pb','border-box:bb']
 },
 'overflow-anchor':{
-    alias:'oa',
+    // alias:'oa',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'s',
     // compiler:'',
     values:['auto:a','none:n'],
@@ -1927,7 +1943,7 @@ const cssProps:{
     values:['visible:v','hidden:h','clip:c','scroll:s','auto:a',],
 },
 'overlay':{
-    alias:'olay',
+    // alias:'olay',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (o)
     values:['auto:a','none:n']
 
 },
@@ -2030,7 +2046,7 @@ const cssProps:{
     values:[...remUnits],
 },
 'page':{
-    alias:'pg',
+    // alias:'pg',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix (it turned pg-btn into CSS)
     type:'d',
     compiler:(value:string)=>value.replace(/^-/,''),
     values:['auto:a']
@@ -2055,7 +2071,7 @@ const cssProps:{
     values:['auto:a','avoid:av:a2'],
 },
 'paint-order':{// --
-    alias:'po',
+    // alias:'po',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'s',
     // compiler:'',
     values:['fill:f','stroke:s','markers:m','normal:nl'],
@@ -2067,10 +2083,10 @@ const cssProps:{
     values:['none:n'],
 },
 'perspective-origin':{
-    alias:'perso',
+    // alias:'perso',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (po)
     type:'s',
     compiler:length,
-    values:[''],
+    values:['center:c'],
 },
 'place-content':{
     alias:'pc',
@@ -2112,7 +2128,7 @@ const cssProps:{
     values:['static:st:s2','absolute:a','fixed:f','relative:r','sticky:s'],
 },
 'position-anchor':{
-    alias:'pa',
+    // alias:'pa',  // 1.5.4 drop: rarely used (1 uses); a 2-letter alias takes a common name prefix
     type:'d',
     compiler:(value:string)=>"-"+value,
     values:['none:n']
@@ -2137,7 +2153,7 @@ const cssProps:{
 
 // ----------Q--------
 'quotes':{// --
-    alias:'q',
+    // alias:'q',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'',
     // compiler:'',
     values:['none:n','auto:a'],
@@ -2166,7 +2182,7 @@ const cssProps:{
     alias:'rg',
     type:'d',
     compiler:length,
-    values:['none:n',...remUnits],
+    values:['normal:nl:n',...remUnits],
 },
 
 // ----------S--------
@@ -2183,7 +2199,7 @@ const cssProps:{
     values:['auto:a','smooth:s'],
 },
 'scroll-margin':{
-    alias:'sm',
+    // alias:'sm',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'d',
     compiler:length,
     values:[''],
@@ -2249,70 +2265,70 @@ const cssProps:{
     values:[''],
 },
 'scroll-padding':{
-    alias:'sp',
+    // alias:'sp',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'d',
     compiler:length,
-    values:['none:n',...remUnits],
+    values:['auto:a',...remUnits],
 },
 'scroll-padding-block':{
     alias:'',
     type:'d',
     compiler:length,
-   values:['none:n',...remUnits],
+   values:['auto:a',...remUnits],
 },
 'scroll-padding-block-end':{
     alias:'spbe',
     type:'d',
     compiler:length,
-   values:['none:n',...remUnits],
+   values:['auto:a',...remUnits],
 },
 'scroll-padding-block-start':{
     alias:'spbs',
     type:'d',
     compiler:length,
-   values:['none:n',...remUnits],
+   values:['auto:a',...remUnits],
 },
 'scroll-padding-bottom':{
     alias:'spb',
     type:'d',
     compiler:length,
-   values:['none:n',...remUnits],
+   values:['auto:a',...remUnits],
 },
 'scroll-padding-inline':{
     alias:'spi',
     type:'d',
     compiler:length,
-   values:['none:n',...remUnits],
+   values:['auto:a',...remUnits],
 },
 'scroll-padding-inline-end':{
     alias:'spie',
     type:'d',
     compiler:length,
-   values:['none:n',...remUnits],
+   values:['auto:a',...remUnits],
 },
 'scroll-padding-inline-start':{
     alias:'spis',
     type:'d',
     compiler:length,
-   values:['none:n',...remUnits],
+   values:['auto:a',...remUnits],
 },
 'scroll-padding-left':{
     alias:'spl',
     type:'d',
     compiler:length,
-   values:['none:n',...remUnits],
+   values:['auto:a',...remUnits],
 },
 'scroll-padding-right':{
     alias:'spr',
     type:'d',
     compiler:length,
-   values:['none:n',...remUnits],
+   values:['auto:a',...remUnits],
 },
 'scroll-padding-top':{
     alias:'spt',
     type:'d',
     compiler:length,
-   values:['none:n',...remUnits],
+   values:['auto:a',...remUnits],
 },
 'scroll-snap-align':{
     alias:'ssa',
@@ -2336,14 +2352,14 @@ const cssProps:{
     ],
 },
 'scroll-timeline':{
-    'alias':'st',
+    // 'alias':'st',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix (it turned st-label into CSS)
     compiler:(value:string)=>('-'+value).replace(/-(block|inline|y|x)/," $1").replace(/^--none[\s]/,'none '),
     values:['none:n']
 },
 'scroll-timeline-axis':{
     'alias':'sta',
     // compiler:'',
-    values:['none:n','block:b','inline:i','y','x']
+    values:['block:b','inline:i','y','x']
 },
 'scroll-timeline-name':{
     'alias':'stn',
@@ -2351,13 +2367,13 @@ const cssProps:{
     values:['none:n']
 },
 'scrollbar-color':{
-    alias:'sbc',
+    // alias:'sbc',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (sc)
     type:'d',
     compiler:color,
     values:[''],
 },
 'scrollbar-gutter':{
-    alias:'sbg',
+    // alias:'sbg',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (sg)
     type:'d',
     // compiler:'',
     values:['auto:a','stable:s','stable both-edges:stable-both-edges:sbe'],
@@ -2403,7 +2419,7 @@ const cssProps:{
 
 // ----------T--------
 'tab-size':{
-    alias:'ts',
+    // alias:'ts',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix (it turned ts-card into CSS)
     type:'d',
     compiler:length,
     values:[''],
@@ -2418,7 +2434,7 @@ const cssProps:{
     alias:'ta',
     type:'s',
     // compiler:'',
-    values:['auto:a','left:l','right:r','center:c','justify:j','end:e','start:s'],
+    values:['left:l','right:r','center:c','justify:j','end:e','start:s'],
 },
 'text-align-last':{
     alias:'tal',
@@ -2442,7 +2458,7 @@ const cssProps:{
     alias:'td',
     type:'s',
     // compiler:'',
-    values:[...style,'underline:u','overline:ol:o2','line-through:lt'],
+    values:['none:n','dotted:d','dashed:da','solid:s','double:db','wavy:w','underline:u','overline:ol:o2','line-through:lt'],
 },
 'text-decoration-color':{
     alias:'tdc',
@@ -2460,7 +2476,7 @@ const cssProps:{
     alias:'tds',
     type:'',
     // compiler:'',
-    values:[...style,'wavy:w'],
+    values:['dotted:d','dashed:da','solid:s','double:db','wavy:w'],
 },
 'text-decoration-thickness':{
     alias:'tdt',
@@ -2469,7 +2485,7 @@ const cssProps:{
     values:['auto:a','from-font:ff'],
 },
 'text-emphasis':{
-    alias:'te',
+    // alias:'te',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'s',
     // compiler:'',
     values:['none:n','open:o','filled:f','dot:d','circle:c','double-circle:dc','triangle:t','sesame'],
@@ -2487,7 +2503,7 @@ const cssProps:{
     values:[''],
 },
 'text-justify':{
-    alias:'tj',
+    // alias:'tj',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'s',
     // compiler:'',
     values:['none:n','inter-word:iw','inter-character:ic','distribute:d','auto:a'],
@@ -2523,7 +2539,7 @@ const cssProps:{
     values:['none:n','capitalize:c','uppercase:u:uc','lowercase:l:lc','full-width:fw','full-size-kana:fsk'],
 },
 'timeline-scope':{
-    'alias':'tls',
+    // 'alias':'tls',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (ts)
     compiler:(value:string)=>'-'+value,
     values:['none:n']
 },
@@ -2565,7 +2581,7 @@ const cssProps:{
     values:['auto:a'],
 },
 'touch-action':{
-    alias:'toa',
+    // alias:'toa',  // 1.5.4 drop: rarely used (16 uses) and doesn't follow the first-letter rule (ta)
     values:['auto:a','none:n','pan-x:px','pan-left:pl','pan-right:pr','pan-y:py','pan-up:pu','pan-down:pd','pinch-zoom:pz','manipulation:m']
 },
 'transform':{
@@ -2575,7 +2591,7 @@ const cssProps:{
     values:['none:n'],
 },
 'transform-box':{
-    alias:'tfb',
+    // alias:'tfb',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (tb)
     type:'s',
     // compiler:'',
     values:['content-box:cb','border-box:bb','fill-box:fb','stroke-box:sb','view-box:vb'],
@@ -2599,7 +2615,7 @@ const cssProps:{
     values:[''],
 },
 'transition-behavior':{
-    alias:'tb',
+    // alias:'tb',  // 1.5.4 drop: rarely used (17 uses); a 2-letter alias takes a common name prefix
     
     values:['allow-discrete:ad','normal:nl'],
 },
@@ -2637,7 +2653,7 @@ const cssProps:{
 
 // ----------U--------
 'unicode-bidi':{
-    alias:'ub',
+    // alias:'ub',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'s',
     // compiler:'',
     values:['normal:nl','embed:e','isolate:i','bidi-override:bo','isolate-override:io','plaintext:p:pt'],
@@ -2652,7 +2668,7 @@ const cssProps:{
 
 // ----------V--------
 'vector-effect':{
-    alias:'ve',
+    // alias:'ve',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'s',
    // compiler:length,
     values:['none:n','non-scaling-stroke:nss'],
@@ -2671,7 +2687,7 @@ const cssProps:{
 
 },
 'view-timeline':{
-    alias:'vt',
+    // alias:'vt',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     compiler:(value:string)=>"-"+value.replace(/-(block|inline|x|y)/,' $1'),
     values:['none block:none-block','none inline:none-inline','none x:none-x','none y:none-y']
 },
@@ -2692,7 +2708,7 @@ const cssProps:{
     values:['auto:a']
 },
 'view-transition-name':{
-    'alias':'vtn2',
+    // 'alias':'vtn2',
     compiler:(value:string)=>value.replace(/^-/,''),
     'values':['none:n']
 },
@@ -2710,7 +2726,7 @@ const cssProps:{
     values:['collapse:c','preserve:p','preserve-breaks:pb','preserve-spaces:ps','break-spaces:bs']
 },
 'widows':{
-    alias:'wid',
+    // alias:'wid',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (w)
     type:'d',
     compiler:length,
     values:[''],
@@ -2740,25 +2756,25 @@ const cssProps:{
     values:['normal:nl'],
 },
 'word-wrap':{
-    alias:'ww',
+    // alias:'ww',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'s',
     // compiler:'',
     values:['break-word:bw','normal:nl'],
 },
 'writing-mode':{
-    alias:'wm',
+    // alias:'wm',  // 1.5.4 drop: rarely used (3 uses); a 2-letter alias takes a common name prefix
     type:'s',
     // compiler:'',
     values:['horizontal-tb:ht','vertical-rl:vrl','vertical-lr:vlr'],
 },
 'x':{
-    alias:'x',
+    // alias:'x',  // 1.5.4 drop: rarely used (1 uses); a 2-letter alias takes a common name prefix
     type:'d',
     compiler:length,
     values:[''],
 },
 'y':{
-    alias:'y',
+    // alias:'y',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'d',
     compiler:length,
     values:[''],
@@ -2772,10 +2788,10 @@ const cssProps:{
     values:['auto:a'],
 },
 'zoom':{
-    alias:'zo',
+    // alias:'zo',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'d',
     compiler:length,
-    values:['reset:re','normal:nl']
+    values:['normal:nl']
 },
 
 // ----------------SVG-----------------------------
@@ -2799,13 +2815,13 @@ const cssProps:{
     values:['none:n','context-fill:cf','context-stroke:cs'],
 },
 'fill-opacity':{
-    alias:'fo',
+    // alias:'fo',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'d',
     compiler:(value:string)=>value.replace(/^-/,'').replace(/(\d)d(\d)/,'$1.$2').replace(/([\d])p$/,'$1%'),
     values:[],
 },
 'fill-rule':{
-    alias:'fr',
+    // alias:'fr',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'d',
     // compiler:'',
     values:['nonzero:nz','evenodd:eo'],
@@ -2813,13 +2829,13 @@ const cssProps:{
 
 
 'stroke-dasharray':{
-    alias:'sda',
+    // alias:'sda',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (sd)
     type:'d',
     compiler:length,
     values:[],
 },
 'stroke-dashoffset':{
-    alias:'sdo',
+    // alias:'sdo',  // 1.5.4 drop: rarely used (3 uses) and doesn't follow the first-letter rule (sd)
     type:'d',
     compiler:length,
     values:[],
@@ -2831,19 +2847,19 @@ const cssProps:{
     values:[],
 },
 'stroke-opacity':{
-    alias:'so',
+    // alias:'so',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
     type:'d',
     compiler:length,
     values:[],
 },
 'stroke-linecap':{
-    alias:'slc',
+    // alias:'slc',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (sl)
     type:'s',
     // compiler:'',
     values:['butt','round','square'],
 },
 'stroke-linejoin':{
-    alias:'slj',
+    // alias:'slj',  // 1.5.4 drop: rarely used (0 uses) and doesn't follow the first-letter rule (sl)
     type:'s',
     // compiler:'',
     values:['arcs','bevel','miter','miter-clip','round'],
@@ -3020,25 +3036,25 @@ const cssProps:{
     alias:'',
     type:'d',
     compiler:border,
-    values:['none:n'],
+    values:['none:n','0'],
 },
 'border-block-end':{
     alias:'',
     type:'d',
     compiler:border,
-    values:['none:n'],
+    values:['none:n','0'],
 },
 'border-inline-start':{
     alias:'',
     type:'d',
     compiler:border,
-    values:['none:n'],
+    values:['none:n','0'],
 },
 'border-inline-end':{
     alias:'',
     type:'d',
     compiler:border,
-    values:['none:n'],
+    values:['none:n','0'],
 },
 
 // ---------- Overflow (logical) ----------
@@ -3185,7 +3201,7 @@ const cssProps:{
     property:'min-height',
     type:'d',
     compiler:length,
-    values:['max-content:xc','min-content:mc','none:n','fit-content:fc'],
+    values:['max-content:xc','min-content:mc','fit-content:fc'],
 },
 'max-w':{
     property:'max-width',
@@ -3197,7 +3213,7 @@ const cssProps:{
     property:'min-width',
     type:'d',
     compiler:length,
-    values:['max-content:xc','min-content:mc','none:n','fit-content:fc'],
+    values:['max-content:xc','min-content:mc','fit-content:fc'],
 },
 
 }
