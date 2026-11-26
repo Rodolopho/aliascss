@@ -13,7 +13,7 @@ export let classPrinter: ClassPrinter = {
   flushQueued: false,
   styleTagExists: false,
   customCheck: false,
-  useColon:true,
+  useColon:false,
   cls: {},
   kfs: {},
   kfNames:{},
@@ -282,6 +282,15 @@ export let classPrinter: ClassPrinter = {
       statement += result ? result : '';
     });
 
+    const groupAttr = this.useColon ? /^class[-_:]/ : /^class[-_]/;
+    const groupOnly = (e: Element) => !e.hasAttribute('class') && [...e.attributes].some((a) => groupAttr.test(a.name));
+    const all: Element[] = [...$el.querySelectorAll('*')];
+    $el.querySelectorAll('template').forEach((t) => all.push(...t.content.querySelectorAll('*')));
+    all.filter(groupOnly).forEach((e) => {
+        const result = this.compileElement(e, classList);
+        statement += result ? result : '';
+    });
+
     return statement;
   },
   run(el: HTMLElement) {
@@ -306,12 +315,27 @@ export let classPrinter: ClassPrinter = {
      const kfRoot = (el || document.body);
      const kfNodes: Element[] = [kfRoot, ...kfRoot.querySelectorAll('*')];
      kfRoot.querySelectorAll('template').forEach((t: HTMLTemplateElement) => kfNodes.push(...t.content.querySelectorAll('*')));
-     kfNodes.forEach((node) => {
-       for (const attr of node.attributes) {
-         const m = attr.name.match(/^keyframes[-_:](.+)$/i);
-         if (m) this.kfNames[m[1].toLowerCase()] = m[1];
-       }
-     });
+    //  kfNodes.forEach((node) => {
+    //    for (const attr of node.attributes) {
+    //      const m = attr.name.match(/^keyframes[-_:](.+)$/i);
+    //      if (m) this.kfNames[m[1].toLowerCase()] = m[1];
+    //    }
+    //  });
+    // Elements with only a group attribute (class-card="…") aren't matched by [class],
+// so they're collected here, in the loop that already reads every attribute.
+      const groupAttr = this.useColon ? /^class[-_:]/ : /^class[-_]/;
+      const groupOnly: Element[] = [];
+      kfNodes.forEach((node) => {
+          let hasGroup = false;
+          for (const attr of node.attributes) {
+              const m = attr.name.match(/^keyframes[-_:](.+)$/i);
+              if (m) this.kfNames[m[1].toLowerCase()] = m[1];
+              if (groupAttr.test(attr.name)) hasGroup = true;
+          }
+          // Elements with class are printed by the [class] pass below
+          if (hasGroup && !node.hasAttribute('class')) groupOnly.push(node);
+      });
+      groupOnly.forEach((node) => this.print(node));
      
 
 

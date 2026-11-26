@@ -1,4 +1,12 @@
 
+## 1.5.6
+
+### Fixed
+- Named groups with an `@` scope are read by the CLI: `class-panel[@md]="p-32px d-grid"` (the attribute was skipped).
+- Browser: a group attribute works on an element that has no `class` attribute: `<div class-card="p-24px">`.
+
+### Changed
+- Browser: `class:name` groups need `useColon: true`, the same as the CLI. `class-name` and `class_name` work by default.
 ## 1.5.5
 
 ### Fixed

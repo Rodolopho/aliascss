@@ -4,19 +4,19 @@
 
 Website: https://aliascss.com
 Package: `aliascss` on npm
-This file describes version 1.5.0. Every example below was compiled with that release.
+This file describes version 1.5.6. Every example was compiled with that release.
 
 ## Install
 
-Browser (no build step):
+Browser script, **for development and experiments only** (it is large and compiles at runtime; ship the CLI output in production):
 
 ```html
 <script defer src="https://cdn.jsdelivr.net/npm/aliascss@latest/dist/aliascss.js"></script>
 ```
 
-Keep `defer` (or put the script at the end of `<body>`): the runtime watches the page for new elements and needs `<body>` to exist. Classes added later by JavaScript are compiled automatically.
+Keep `defer` (or put the script at the end of `<body>`): the runtime watches the page for new elements and needs `<body>` to exist. Classes added later by JavaScript are compiled automatically. Debug warnings are on in this build; they are hints, not errors.
 
-CLI / build:
+CLI / build (production):
 
 ```bash
 npm i -D aliascss
@@ -32,7 +32,33 @@ export default {
   output: { location: 'public/css/acss.css' },
   minify: false,
   // prefix, layers, media, custom, extend, statement, group, ignore … are optional
+  // extractorFunction: 'acss',     // name of the wrapper the CLI scans in JS/TS (default String)
 };
+```
+
+### What the CLI can see
+
+The CLI reads source files as text. It finds classes in exactly two places:
+
+1. `class="…"` / `className="…"` string literals
+2. calls to the extractor function, `String('…')` by default
+
+So every class that lives in a JS expression (variable, object, ternary, template literal) must be wrapped, and class names must never be assembled at runtime:
+
+```tsx
+const tone = { paid: String('bgc-greenTheme3 c-greenTheme11'), due: String('bgc-redTheme3 c-redTheme11') };
+<li className={String('d-flex g-8px ') + (active ? String('bgc-accentRATheme100') : '')} />
+// never: 'bgc-' + color,  `p-${n}px`
+```
+
+Keyframes attributes (`keyframes-name="…"`) and `--as-` exports are read from the source text too.
+
+**Naming the wrapper.** In a project that runs a linter or formatter with auto-fix, `String('…')` around a string can be removed as a no-op, and those classes silently disappear from the CSS. A named helper avoids that:
+
+```ts
+export const acss = (classes: string): string => classes;   // returns its argument unchanged
+// aliascss.config.js:  extractorFunction: 'acss'
+<li className={acss('d-flex g-8px ') + (active ? acss('bgc-accentRATheme100') : '')} />
 ```
 
 ## Core rule: a class is one CSS declaration
@@ -65,6 +91,7 @@ alias-value                    d-flex              → display: flex
 | `les` | letter-spacing | `les--0.02em` |
 | `b`, `br` | border, border-radius | `b-1px-solid-red`, `b-0`, `br-8px` |
 | `t`, `r`, `btm`, `l` | top, right, bottom, left | `t-0` |
+| `gtc`, `gc`, `gr` | grid-template-columns, grid-column, grid-row | `gtc(repeat(3,1fr))`, `gc-1/-1`, `gc-span-2` |
 | `o`, `zi` | opacity, z-index | `o-0.5`, `zi-10` |
 | `tf` | transform | `tf-scale-0.98`, `tf-translateY--2px` |
 | `td` | text-decoration | `td-none` |
@@ -77,12 +104,25 @@ Less common properties: use the full name (`overflow-wrap-break-word`, `scroll-m
 | Need | Write | Output |
 |---|---|---|
 | Negative number | `--` before it | `m--8px` → `margin: -8px`, `tf-translateY--2px` |
-| Decimal | `.` | `o-0.5`, `lh-1.5` |
+| Decimal | `.` with a leading zero | `o-0.5`, `lh-1.5`, `m-0.25rem` (`.5` also compiles to `0.5`, but write `0.5`) |
 | Percent | `%` | `w-100%` |
 | Color with alpha | `/` + decimal 0–1 | `c-red/0.5`, `bgc-ccc/0.7` → `oklch(from … / 0.7)` |
 | Hex color | with or without `#` | `c-e3e3e3` and `c-#e3e3e3` are the same |
-| `!important` | `--important` or `-i` at the end | `c-red--important` |
+| `!important` | `--imp` (or `--important`) at the end | `c-red--imp`, `@md-m-0--imp` |
 | Complex value | property function `prop(value)` | see below |
+
+### Dashed names (anchors, timelines)
+
+In `anchor-name`, `position-anchor`, `anchor-scope`, `animation-timeline`, `scroll-timeline`, `view-timeline` (and their `-name` forms), `timeline-scope`, `position-try` and `font-palette`, AliasCSS adds the `--` and `--x` is a name, not `var()`:
+
+```
+anchor-name-menu / anchor-name--menu    anchor-name: --menu
+anchor-name-menu__card                  anchor-name: --menu, --card
+position-anchor-auto                    position-anchor: auto
+scroll-timeline-hero_y                  scroll-timeline: --hero y
+position-try-fallbacks(--below,flip-block)  position-try-fallbacks: --below, flip-block
+anchor-name--var--x                     anchor-name: var(--x)   (an actual variable)
+```
 
 ### Property functions: `property(raw value)`
 
@@ -113,6 +153,10 @@ bgc--x-bg:slateTheme1           uses      background-color: var(--x-bg, <compile
 
 Variable names must not start with a digit. The end of a variable name decides how its value is compiled: names ending in `color` or `bg` compile colors (`slateTheme1` → `light-dark(…)`), names ending in `ring` compile a focus ring. Pick neutral names (`--x-gap`, `--x-border-color`) when you want the value as written.
 
+**Start every custom variable with `--x-`.** Short selector aliases own the start of a class: `--a-` (:active), `--h-` (:hover), `--f-` (:focus), `--l-`, `--m-` (::marker), `--n-` (:not), `--s-` (::selection), `--sb-` (::-webkit-scrollbar), `--ui-` (:user-invalid), `--v-`, `--w-` (:where) and about 60 more. `--sb-bg:slateDark1` is read as "scrollbar + `bg:slateDark1`" and compiles nothing; `--x-sidebar-bg:slateDark1` works.
+
+To use a variable as a value write `w--x-width` (or `w--x-width:200px` with a fallback). `w-var(--x-width)`, `w-var(--x-width,200px)` and `w(var(--x-width))` work too.
+
 ## Selectors and states
 
 ```
@@ -123,6 +167,7 @@ Variable names must not start with a digit. The end of a variable name decides h
 --not(--first-child)-…     :not(:first-child)   (parentheses for anything longer than one word)
 --not--hover-…             :not(:hover)         (one-word form)
 --has(--checked)-…         :has(:checked)
+--has(nav)-…               :has( nav)        a bare word inside ( ) is an element; --has(_nav) is the same, --has(__nav) is :has(> nav)
 --is(…) --where(…)         :is(…) :where(…)     Capitalised (--Has, --Is, --Where) adds a space: " :has(…)"
 --hover--before-c-red      :hover::before       (state first, then pseudo-element)
 ```
@@ -136,8 +181,11 @@ Vendor parts (each browser only applies its own prefix): `--webkit-slider-thumb`
 ```
 [aria-expanded=true]-c-red           .x[aria-expanded="true"] { color: red }
 [aria-current=page][c-red,fw-600]    attribute first, then a group
+[data-open]-d-block                  attribute present
 [class~=active]-bgc-blue
 ```
+
+Attribute values are written **without quotes**: quotes are never allowed in class names (`[data-score=2]`, not `[data-score='2']`).
 
 ### Combinators (target other elements)
 
@@ -159,9 +207,14 @@ Vendor parts (each browser only applies its own prefix): `--webkit-slider-thumb`
 Everything before `&` becomes an ancestor selector:
 
 ```
-_.dark&c-white                 .dark .<class> { color: white }
-[data-theme=dark]&c-white      [data-theme="dark"] .<class> { … }
+_.dark&c-white                         .dark .<class> { color: white }
+[data-theme=dark]&c-white              [data-theme="dark"] .<class> { … }
+[data-open]&[o-1,tf-none]              [data-open] .<class> { opacity:1; transform:none }
+[data-collapsed=true]&--hover_.(tip)-o-1   [data-collapsed="true"] .<class>:hover .tip { opacity:1 }
+[data-score=2]&[data-on]-bgc-amberTheme9   [data-score="2"] .<class>[data-on] { … }
 ```
+
+This is the main tool for component state: put one `data-*` / `aria-*` attribute on the root and let every child read it with `[attr=value]&…`. JavaScript (or React) only changes the attribute.
 
 ## Scopes (`@…-`)
 
@@ -187,6 +240,7 @@ Layer order: `@layer reset, base, theme, components, utilities;` then the breakp
 1. **Breakpoint classes live in layers, so a plain class always beats them.** Never mix `p-32px @xs-p-16px`; the plain one wins everywhere. Write every size with a prefix: `@xs-p-16px @sm-p-24px @md-p-32px`.
 2. **`@xs` is max-width, the others are min-width.** If you start with `@xs`, also set `@sm`, or 576–767px gets nothing: `@xs-x-col-12 @sm-x-col-12 @lg-x-col-8`.
 3. Larger breakpoints win over smaller ones (`@md` over `@sm`).
+4. **A default for every width that a breakpoint can still change goes in the components layer**, which sits below the breakpoint layers: `@components[d-none] @lg-d-block` is hidden below 992px and a block from there; `@components[p-16px] @lg-p-32px` is 16px everywhere and 32px from `@lg`. A plain class can't do this (rule 1), and `@xs` stops at 575px.
 
 ## Groups `[…]`
 
@@ -201,6 +255,8 @@ Apply one prefix to several declarations:
 
 A group styles **one element in all its states**. Element nesting (`[_th[…]]`) is not supported: use statements for that.
 
+Only atomic property-value classes go inside `[…]`. `x-` names inside a group are read as the `x` property, not as components, and `@scope-` items are not allowed.
+
 ## Export a component class: `--as-name`
 
 ```html
@@ -209,16 +265,38 @@ A group styles **one element in all its states**. Element nesting (`[_th[…]]`)
 ```
 
 - `--as-[btn,button]` exports several names; `/` is allowed (`--as-card/header`).
-- Only property-value classes can be exported; `x-` statements can't be put inside an export.
+- Only atomic property-value classes can be exported: no `x-` statements and no `@scope-` items (`@motion-reduce-…`, `@md-…`) inside the brackets. Put scoped classes on the element itself, next to the exported name.
+- States, attributes and ancestor selectors do work inside: `[…,--hover-bgc-slateTheme3,[aria-current=page]-c-accentRATheme1100,[data-collapsed=true]&--hover_.(nav-tip)-o-1]--as-nav-item`.
+- Use exports for any class list repeated 3+ times (nav links, rows, chips, tooltips). The hidden element can live anywhere in the source; in React render it as `<div hidden className="[…]--as-name"></div>`.
+- Pick export names that don't start with a property alias followed by a value: `c3-card` compiles as `color: 3-card`. Prefix them by component (`nav-item`, `deck-card`).
 
 ## Other HTML attributes
 
 ```html
-<div class:card="p-24px br-12px --hover-bgc-gray100"></div>        <!-- group named "card" -->
-<div class:[@md]panel="p-32px d-grid"></div>                        <!-- every item gets @md- -->
-<i keyframes-spin="@0[tf-rotate-0deg] @100[tf-rotate-360deg]"></i>  <!-- @keyframes spin -->
+<div class-card="p-24px br-12px --hover-bgc-gray100"></div>        <!-- group named "card" -->
+<div class-panel[@md]="p-32px d-grid"></div>                        <!-- every item gets @md-; scope goes AFTER the name -->
+<i class="d-none" keyframes-spin="@0-[tf-rotate-0deg] @100-[tf-rotate-360deg]"></i>  <!-- @keyframes spin -->
 <style data-raw-css="h1{letter-spacing:-0.02em}"></style>           <!-- raw CSS passed through -->
 ```
+
+`class_card` works like `class-card`. `class:card` (colon) is only read with `useColon: true` in the config. In JSX, use an export instead of a scoped group: `[` isn't allowed in JSX attribute names.
+
+## Keyframes
+
+```html
+<i class="d-none" keyframes-pop-in="@0-[o-0,tf-scale-0.9] @100-[o-1,tf-none]"></i>
+<i class="d-none" keyframes-shake="@[0,100][tf-none] @[20,60][tf-translateX--6px] @[40,80][tf-translateX-6px]"></i>
+<div class="animation(pop-in_.3s_ease-out_both) @motion-reduce-animation-none">…</div>
+```
+
+- One stop: `@0-[…]`, `@0[…]` or `@50%[…]` (the dash and `%` are optional).
+- One class needs no brackets: `@25-tf-translateY-3px`, `@25dn`, `@[25]-dn`. Two or more classes go in `[…]`.
+- Stops are numbers: `from`/`to` are rejected (write `0` and `100`).
+- Several stops with the same style: `@[0,25,50][…]`. There is no `@0:50` form.
+- Inside the brackets: comma-separated AliasCSS classes; commas inside `( )` are left alone (`@0-[transform(translate(0,0)_scale(1)),o-1]`).
+- **Names are lower-case kebab-case.** HTML lower-cases attribute names, so `keyframes-fadeIn` becomes `fadein` in the browser.
+- Put a class on the keyframes element (`class="d-none"`): the dev runtime's first pass only visits elements with a class. The CLI doesn't care.
+- Use them with `animation(name_.3s_ease-out_both)`, `animation-name-name`, and `animation-delay(calc(var(--i)_*_40ms))` for staggers. Restart a one-shot animation by toggling an attribute (`[data-play]&animation(…)`) or, in React, by changing the element's `key`.
 
 ## Colors and themes
 
@@ -226,6 +304,8 @@ A group styles **one element in all its states**. Element nesting (`[_th[…]]`)
 - Accent scale (React Aria style), driven by one variable `--accentColor`: `accentRA100`…`accentRA1600` (fixed), `accentRATheme100`…`accentRATheme1600` (light/dark).
 - Theme tokens compile to `light-dark()`, which needs `color-scheme`. Put `x-theme` on `<html>`.
 - Rebrand everything: `<html class="x-theme --accentColor:0d74ce">`. Force a subtree: `x-theme-dark` / `x-theme-light`.
+- Known issue: inside a forced subtree on a page of the other scheme, `slateTheme*` tokens switch correctly but `accentRATheme*` tokens keep the page's scheme (Chrome, relative colors inside `light-dark()`). Prefer slate tokens in subtrees you force.
+- Brand gradients: define two color variables once (`--x-from-color:accentRA900 --x-to-color:pinkTheme9`) and use `background(linear-gradient(135deg,var(--x-from-color),var(--x-to-color)))`.
 
 ## x- components (optional starter library)
 
@@ -279,15 +359,14 @@ export default {
 
 ## Console messages
 
-The compiler still outputs the CSS but warns about likely mistakes:
+The browser build prints warnings in the console (debug mode). Typical ones:
 
 ```
-AliasCSS: "w(calc(100%-32px))": "+" and "-" need spaces in calc(), write _-_ e.g. calc(100%_-_32px)
-AliasCSS: "--before--hover-c-red": "::before:hover" never matches; put the state first, e.g. --hover--before
-AliasCSS: in "[d-flex,bad-thing,c-red]", could not compile: -bad-thing
+AliasCSS: can't compile "-bad-thing"                                            (not a valid class: nothing is output)
+AliasCSS: "border-bottom-0": couldn't compile the value "0", used it as written   (the CSS is still correct)
 ```
 
-Values are not validated against CSS: `bgc-notacolor` outputs `background-color:notacolor` and the browser ignores it.
+Values are not validated against CSS: `bgc-notacolor` outputs `background-color:notacolor` and the browser ignores it. Many mistakes compile without any warning (`calc(100%-32px)`, `--before--hover-…`), so check the generated CSS, and the table below, when something doesn't look right.
 
 ## Common mistakes
 
@@ -306,6 +385,26 @@ Values are not validated against CSS: `bgc-notacolor` outputs `background-color:
 | `m-0_auto` | `margin(0_auto)` or `m-0-auto` | `_` only means space inside a property function |
 | `content-""` | `cont` | `cont` gives `content: ""` |
 | `[_th[fw-600]]` | a statement | groups can't nest elements |
+| `--sb-bg:red`, `--h-size:4px` | `--x-sidebar-bg:red`, `--x-size:4px` | short selector aliases own those prefixes |
+| `[data-state='open']&d-block` | `[data-state=open]&d-block` | no quotes in class names |
+| `[x-stack,…]--as-row` | `[d-flex,flex-direction-column,…]--as-row` | exports take atomic classes only |
+| `[c-red,@dark-c-blue]--as-x` | `[c-red]--as-x @dark[c-blue]--as-x` | media scopes go before the group, never inside it |
+| `keyframes-fadeIn="@0[o-0]"` | `keyframes-fade-in="@0[o-0]"` | HTML lower-cases attribute names: use kebab-case |
+| `@0:50-[o-0]` | `@[0,50][o-0]` | multi-stop syntax |
+| `@from-[o-0] @to-[o-1]` | `@0-[o-0] @100-[o-1]` | keyframe stops are numbers |
+| `c-red-i`, `c-red!` | `c-red--imp` | `-i` is a value code (`d-i` is `display: inline`) |
+| `bgbm-multiply`, `wm-vertical-rl` | `background-blend-mode-multiply`, `writing-mode-vertical-rl` | rarely used properties have no alias in 1.5.4; the full name always works |
+| `anchor-name--x` meant as a variable | `anchor-name--var--x` | in anchor/timeline properties `--x` is a name |
+| `d-none @lg-d-block` | `@components[d-none] @lg-d-block` | a plain class beats every breakpoint; the components layer doesn't |
+| `tf-rotate(180deg)` on an element a library positions | `rotate-180deg` | an inline `transform` beats any class; `rotate`/`translate`/`scale` combine with it |
+| `fs`, `c`, `bgc` alone | `fs-16px`, `c-red` | a property with no value isn't a class |
+| `String('…')` in a project with lint auto-fix | `acss('…')` + `extractorFunction: 'acss'` | auto-fix can delete `String()` and hide the classes from the CLI |
+| `className={'bgc-' + tone}` | `className={TONES[tone]}` with `String('bgc-…')` values | the CLI only sees complete literals |
+| `@md-_li-c-red`, `@md-__li-c-red` | `@md_li-c-red`, `@md__li-c-red` | the prefix is `@md`; a dash only joins it to a property (`@md-d-none`); states and combinators follow directly (`@md--hover-…`, `@md__li-…`) |
+| `xs-d-none`, `md-w-500px` | `@xs-d-none`, `@md-w-500px` | since 1.5.4 the bare form compiles to nothing; only `dark-` and `light-` work without `@` |
+| `o-.5` | `o-0.5` | `.5` works, but the leading zero is the documented form |
+| `ff-Times_New_Roman--serif` | `ff(Times_New_Roman,serif)` | font lists use the function form |
+| `mw-640px` for a maximum | `xw-640px` | `mw` is min-width, `xw` is max-width |
 
 ## Output example
 
