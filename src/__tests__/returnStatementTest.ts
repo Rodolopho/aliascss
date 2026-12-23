@@ -39,6 +39,13 @@ describe("Test Return statement",()=>{
          expect(statement.make('--h-[data-hello=sello][bgc-red,df]')).toBe(`.--h-\\[data-hello\\=sello\\]\\[bgc-red\\,df\\]:hover[data-hello="sello"]{background-color:red} 
 .--h-\\[data-hello\\=sello\\]\\[bgc-red\\,df\\]:hover[data-hello="sello"]{display: flex} 
 `);
+
+     })
+     test('statement from group inline-group [acss,acss]',()=>{
+         expect(statement.make('[c-red,_li-c-blue]')).toBe(`.\\[c-red\\,_li-c-blue\\]{color:red} 
+.\\[c-red\\,_li-c-blue\\] li{color:blue} 
+`);
+
      })
      test('statement from obj',()=>{
          expect(statement.groupForJs('--c:red').toString()).toBe({"--cu": "red"}.toString());
@@ -114,6 +121,9 @@ describe("Test Return statement",()=>{
     test("Return statement ring className",()=>{
          expect(statement.make('ring--red',undefined,true)).toBe('box-shadow:0 0 0 var(--ring-width,2px) var(--red)');
     })
+    test("Return statement ring className",()=>{
+         expect(statement.make('--sfocus-ring:red',undefined,true)).toBe('--sfocus-ring:red');
+    })
     test("Return statement lightDark className",()=>{
          expect(statement.make('Theme(color,red,blue)',undefined,true)).toBe('color:light-dark(red,blue)');
     })
@@ -158,6 +168,15 @@ background:var(--primary-button);
 
       test("Return statement --name",()=>{
          expect(statement.make('position-try--x-try')).toBe('.position-try--x-try{position-try:--x-try}')
+     })
+     test("Return statement anchor center",()=>{
+         expect(statement.make('place-self-anchor-center-start')).toBe('.place-self-anchor-center-start{place-self: anchor-center start}')
+     })
+     test("Return statement anchor center",()=>{
+         expect(statement.make('justify-self-anchor-center')).toBe('.justify-self-anchor-center{justify-self:anchor-center}')
+     })
+      test("Return statement anchor center",()=>{
+         expect(statement.make('position-area-block-start-span-inline-end')).toBe('.position-area-block-start-span-inline-end{position-area:block-start span-inline-end}')
      })
      
 })

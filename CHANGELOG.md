@@ -1,3 +1,32 @@
+## 1.5.7
+
+### Added
+- `display: flow-root`: `d-flow-root`.
+- `position-area` takes any pair of keywords, physical or logical: `position-area-top-center`, `position-area-span-left-bottom`, `position-area-self-x-start-y-end`. Before, only a few listed pairs compiled.
+- `anchor-center` for `justify-self` and `place-self`: `justify-self-anchor-center`, `place-self-anchor-center-start`.
+- `position-visibility`: `anchor-visible` (`-avi`) and `anchor-valid` (`-avl`).
+- Groups without a prefix, exports and named groups accept more kinds of class:
+  - Selectors for other elements: `[c-red,_li-c-blue]--as-menu`.
+  - Scopes: `[@components-c-red,@md-c-blue]--as-note`. A class without a scope still beats a scoped one, so `[c-red,@md-c-blue]` stays red.
+  - `x-` components: `[x-stack,@md-flex-direction-row]--as-toolbar`, `class-save="x-button fw-600"`.
+- An export can replace a built-in component: `[p-8px-16px,br-4px]--as-x-button` makes `x-button` your own. In the browser script, put the export before the first element that uses the class.
+
+### Fixed
+- `font-variation-settings`: `fvs-wght-500` → `"wght" 500` (was `"wght",500`), `fvs-wght-500-opsz-12` → `"wght" 500, "opsz" 12`, `fvs-slnt--10` → `"slnt" -10`. `fvs-normal` and a variable as the last value (`fvs-wght--x-w`) work.
+- `font-feature-settings`: `ffs-tnum-1` → `"tnum" 1` (was `"tnum" -1`), `ffs-liga-0` → `"liga" 0`, `ffs-normal` → `normal`.
+- `anchor()` and `anchor-size()` keep the anchor name: `top(anchor(--menu_bottom))` and `top-anchor(--menu_bottom)` → `anchor(--menu bottom)`. Before, the output was invalid.
+- `color()` in the dash form: `c-color(display-p3_0.5_0.2_0.1)` → `color(display-p3 0.5 0.2 0.1)`.
+- `place-content-normal` → `place-content: normal` (was `-normal`).
+- A variable as the fallback of another variable: `bgc--x-bg:--x-bg2` → `var(--x-bg, var(--x-bg2))`, `c--x-c:--x-d:red` → `var(--x-c, var(--x-d, red))`.
+- Fallbacks in `px`, `py`, `mx` and `my`: `px--x-p:4px` → `var(--x-p, 4px)` on both sides.
+- `var()` and vendor-prefixed values in a variable definition: `--x-foo:var(--x-b,4px)` and `--x-foo:-webkit-box` stay as written.
+- Variables whose name ends in `ring` keep their value: `--x-focus-ring:red` → `red` (was a whole `box-shadow:…` declaration). For a color token, end the name in `-color`: `--x-ring-color:accentRA1000`.
+- `ring-2px` and other `ring-` values that aren't colors log a warning. Before, they compiled to a `box-shadow` containing `undefined`.
+- Browser: names defined with `--as-name` or `class-name="…"` no longer log "can't compile" when you use them.
+
+### Changed
+- `position-visibility-anchors-visible` and `-av` compile to `anchor-visible`, the current name of the deprecated `anchors-visible`.
+- `position-area` short codes (`tl`, `t`, `c`, `e`, `se`, `sa`, `tsl` …) are removed. Write the keywords: `position-area-top-left`.
 
 ## 1.5.6
 

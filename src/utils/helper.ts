@@ -52,7 +52,8 @@ export function splitByCommaOutsideParens(str:string) {
   // "--primary-color"=> "var(--primary-color)"
   // "--primary-color:ff0000"=>"var(--primary-color, #ff0000)" 
   // "--gap:calc(1rem+var(--spacing))"=>"var(--gap, calc(1rem + var(--spacing)))"
-  export function cssVarWithDefault(valuePortion:string,compiler?:(a:string, b:{ [key: string]: { [key: string]: string}})=>any,custom={}){
+  /*
+  export function oldcssVarWithDefault(valuePortion:string,compiler?:(a:string, b:{ [key: string]: { [key: string]: string}})=>any,custom={}){
       if(/^--[a-zA-Z]/.test(valuePortion)){
                 if(valuePortion.includes(':')){
                     const value=valuePortion.slice(valuePortion.indexOf(':')).replace(':','');
@@ -70,6 +71,33 @@ export function splitByCommaOutsideParens(str:string) {
                 return  `var(${valuePortion})`
             }
   }
+            */
+  export function cssVarWithDefault(data: string, compiler?: (...args: any[]) => any, custom: any = {}): string | undefined {
+    if (/^--[a-zA-Z]/.test(data)) {
+        if (data.includes(':')) {
+            const value = data.slice(data.indexOf(':') + 1);      // after ":"
+            const cssVar = data.slice(0, data.indexOf(':'));      // before ":"
+
+            if (/^calc\(/.test(value)) {
+                return `var(${cssVar},${value.replace(/([-+/*])([\d]|var\(|calc\()/g, ' $1 $2')})`;
+            }
+
+            // NEW: the fallback is itself a variable
+            if (/^--[a-zA-Z]/.test(value)) {
+                return `var(${cssVar}, ${cssVarWithDefault(value, compiler, custom)})`;
+            }
+
+            if (compiler) {
+                // CHANGED: pass classValue instead of value
+                const classValue = '-' + value.replace(/^--(?=[\d.])/, '-');
+                return `var(${cssVar}, ${compiler(classValue, custom) || value})`;
+            }
+
+            return `var(${cssVar}, ${value.replace(/([\d])p$/g, '$1%')})`;
+        }
+        return `var(${data})`;
+    }
+}
 
   // ----------------------
 
@@ -144,8 +172,14 @@ export function splitTopLevel(str: string): string[] {
 
 // Join prefix + item. A combinator item (starts with "_") is attached directly.
 
+// export const joinGroupItem = (prefix: string, item: string): string => {
+//     if (prefix && item.startsWith('_')) return prefix + item;
+//     if (/^-[a-z]/i.test(item)) return prefix + item;   // -webkit-…, -moz-…: the item's own dash is the joiner
+//     return (prefix +  '-').replace(/--$/, '-') + item.replace(/^--/, '-');
+// };
 export const joinGroupItem = (prefix: string, item: string): string => {
-    if (prefix && item.startsWith('_')) return prefix + item;
+    if (!prefix) return item;                          // [c-red,_li-c-blue]: nothing to join
+    if (item.startsWith('_')) return prefix + item;    // _li, _p…: no dash before _
     if (/^-[a-z]/i.test(item)) return prefix + item;   // -webkit-…, -moz-…: the item's own dash is the joiner
     return (prefix + '-').replace(/--$/, '-') + item.replace(/^--/, '-');
 };
@@ -172,3 +206,26 @@ export function parseKeyframeStep(step: string): { at: string; classes: string[]
     : [body];
   return classes.length ? { at: stops.map((s) => s + '%').join(','), classes } : null;
 }        
+
+// functions whose first argument may be a dashed ident (kept as written)
+export const DASHED_IDENT_FUNCTIONS: string[] = ['anchor', 'anchor-size', 'color'];
+
+const fnNames = [...DASHED_IDENT_FUNCTIONS]
+    .sort((a, b) => b.length - a.length)        // anchor-size before anchor
+    .map(f => f.replace(/[-]/g, '\\-'))
+    .join('|');
+
+// fn( followed by --name ; name stops at _ , ) or end
+const DASHED_FN_RE = new RegExp(`(^|[^a-zA-Z0-9])(${fnNames})\\((--[a-zA-Z][a-zA-Z0-9-]*)`, 'g');
+
+export function maskDashedIdentArgs(value: string) {
+    const saved: string[] = [];
+    const masked = value.replace(DASHED_FN_RE, (_m, pre, fn, ident) => {
+        saved.push(ident);
+        return `${pre}${fn}(ACSSDI${saved.length - 1}X`;
+    });
+    return {
+        value: masked,
+        unmask: (out: string) => out.replace(/ACSSDI(\d+)X/g, (_m, i) => saved[+i]),
+    };
+}

@@ -1011,7 +1011,7 @@ const cssProps:{
     type:'s',
     // compiler:'',
     values:['-webkit-box:webkit-box:wb:box','block:b','contents:cont','flex:f','grid:g', 'inline:i','inline-block:ib',
-  'inline-flex:if','inline-grid:ig', 'inline-table:it',
+  'inline-flex:if','inline-grid:ig', 'inline-table:it','flow-root:fr',
   'list-item:li','none:n','run-in:ri','table:t','table-caption:tcap','table-cell:tcl','table-column:tc',
   'table-column-group:tcg','table-footer-group:tfg','table-header-group:thg','table-row:tr','table-row-group:trg'],
 },
@@ -1098,12 +1098,25 @@ const cssProps:{
     compiler:font,
     values:[''],
 },
+// 'font-feature-settings':{
+//     alias:'ffs',
+//     type:'',
+//     compiler:(value:string)=>value.replace(/--/g, ', ').replace(/(\w{4})/g, '"$1" ') .replace('-', ' '),
+//     values:[''],
+    
+// },
 'font-feature-settings':{
     alias:'ffs',
     type:'',
-    compiler:(value:string)=>value.replace(/--/g, ', ').replace(/(\w{4})/g, '"$1" ') .replace('-', ' '),
+    compiler:(value:string)=>{
+        value = value.replace(/^-(?!-)/, '');
+        if(/^(normal|inherit|initial|unset|revert|revert-layer)$/.test(value)) return value;
+        return value.split('--').map(f=>{
+            const [tag,v]=f.split('-');
+            return v ? `"${tag}" ${v}` : `"${tag}"`;
+        }).join(', ');
+    },
     values:[''],
-    
 },
 'font-kerning':{
     // alias:'fk',  // 1.5.4 drop: rarely used (0 uses); a 2-letter alias takes a common name prefix
@@ -1191,14 +1204,34 @@ const cssProps:{
     // compiler:'',
     values:['normal:nl','sub:s','super:su:s2'],
 },
+// 'font-variation-settings':{
+//     alias:'fvs',
+//     type:'d',
+//     compiler:(value,custom)=>{
+//         return value.replace(/^-/,'')
+//         .replace(/[_]/g,' ')
+//         .replace(/([a-zA-Z]+)/g,'"$1"')
+//         .replace(/[-]/g,',')
+//     }
+// },
 'font-variation-settings':{
     alias:'fvs',
     type:'d',
     compiler:(value,custom)=>{
-        return value.replace(/^-/,'')
-        .replace(/[_]/g,' ')
-        .replace(/([a-zA-Z]+)/g,'"$1"')
-        .replace(/[-]/g,',')
+        let v = value.replace(/^-/,'');
+        // keywords pass through
+        if (/^(normal|inherit|initial|unset|revert|revert-layer)$/.test(v)) return v;
+        // function form: fvs(wght_500,opsz_12)
+        if (v.includes('_')) {
+            return v.replace(/_/g,' ')
+                    .replace(/\b([a-zA-Z][a-zA-Z0-9]{3})\b/g,'"$1"');
+        }
+        // last value may be a variable: wght--x-w → wght-var(--x-w)
+        v = v.replace(/([a-zA-Z][a-zA-Z0-9]{3})(--[a-zA-Z][\w-]*)$/, '$1-var($2)');
+        // dash form: wght-500-opsz-12, slnt--10, wght-0.5
+        return v
+            .replace(/([a-zA-Z][a-zA-Z0-9]{3})-(-?[\d.]+|var\(--[\w-]+\))(?:-|$)/g,'"$1" $2, ')
+            .replace(/,\s*$/,'');
     }
 },
 'font-variant-emoji':{
@@ -1520,7 +1553,7 @@ const cssProps:{
     type:'s',
     // compiler:'',
     values:['auto:a','normal:nl','stretch:st:s2','center:c','start:s','end:e','flex-start:fs','flex-end:fe',
-    'self-start:ss','self-end:se','left:l','right:r','baseline:b','first baseline:first-baseline:fb','last baseline:last-baseline:lb',
+    'self-start:ss','self-end:se','anchor-center:anchor-center:ac','left:l','right:r','baseline:b','first baseline:first-baseline:fb','last baseline:last-baseline:lb',
     'safe center:safe-center:sc','unsafe center:unsafe-center:uc'],
 },
 
@@ -2092,7 +2125,7 @@ const cssProps:{
     alias:'pc',
     type:'d',
     compiler:(value:string)=>{
-        const m=/[-]?(start|end|flex-start|flex-end|center|left|right|space-between|baseline|first|last|space-evenly|space-around|stretch|safe|unsafe)/g;
+        const m=/[-]?(normal|start|end|flex-start|flex-end|center|left|right|space-between|baseline|first|last|space-evenly|space-around|stretch|safe|unsafe)/g;
         return value.replace(m," $1")
     },
     values:[''],
@@ -2101,7 +2134,7 @@ const cssProps:{
     alias:'pli',
     type:'d',
     compiler:(value:string)=>{
-        const m=/[-]?(start|end|flex-start|flex-end|self-start|self-end|normal|center|baseline|first|last|auto|right|left|legacy|stretch|safe|unsafe)/g;
+        const m=/[-]?(start|end|flex-start|flex-end|anchor-center|self-start|self-end|normal|center|baseline|first|last|auto|right|left|legacy|stretch|safe|unsafe)/g;
         return value.replace(m," $1")
     },
     values:[''],
@@ -2110,7 +2143,7 @@ const cssProps:{
     alias:'ps',
     type:'d',
      compiler:(value:string)=>{
-        const m=/[-]?(start|end|flex-start|flex-end|self-start|self-end|normal|center|baseline|first|last|auto|right|left|legacy|stretch|safe|unsafe)/g;
+        const m=/[-]?(start|end|anchor-center|flex-start|flex-end|self-start|self-end|normal|center|baseline|first|last|auto|right|left|legacy|stretch|safe|unsafe)/g;
         return value.replace(m," $1")
     },
     values:[''],
@@ -2133,17 +2166,41 @@ const cssProps:{
     compiler:(value:string)=>"-"+value,
     values:['none:n']
 },
+// 'position-area':{
+//     // alias:'pa',
+//     values:['none:n','top left:top-left:tl','top center:top-center:tc','start end:start-end:se','block-start center:block-start-center:bsc',
+//         'inline-start block-end:inline-start-block-end:isbe','x-start y-end:x-start-y-end:xsye',
+//         'center y-self-end:center-y-self-end:cye','top span-left:top-span-left:tsl',
+//         'center span-start:center-span-start:css','inline-start span-block-end:inline-start-span-block-end:issbe',
+//         'y-start span-x-end:y-start-span-x-end:yssxe','top span-all:top-span-all:tsa','block-end span-all:block-end-span-all:besa',
+//         'x-self-start span-all:x-self-start-span-all:xsssa','top:t', 'inline-start:is', 'center:c', 'span-all:sa','end:e'
+//     ],
+// },
 'position-area':{
     // alias:'pa',
-    values:['none:n','top left:top-left:tl','start end:start-end:se','block-start center:block-start-center:bsc',
-        'inline-start block-end:inline-start-block-end:isbe','x-start y-end:x-start-y-end:xsye',
-        'center y-self-end:center-y-self-end:cye','top span-left:top-span-left:tsl',
-        'center span-start:center-span-start:css','inline-start span-block-end:inline-start-span-block-end:issbe',
-        'y-start span-x-end:y-start-span-x-end:yssxe','top span-all:top-span-all:tsa','block-end span-all:block-end-span-all:besa',
-        'x-self-start span-all:x-self-start-span-all:xsssa','top:t', 'inline-start:is', 'center:c', 'span-all:sa','end:e'
-    ],
+    type:'d',
+    compiler:(value,custom)=>{
+        const v = value.replace(/^-/,'');
+        // one position-area keyword, longest form first, must end at - or end of string
+        const kw = /^(?:(?:span-)?(?:(?:self-)?(?:block|inline)-(?:start|end)|(?:self-)?[xy]-(?:start|end)|self-(?:start|end)|start|end|left|right|top|bottom)|span-all|center|none)(?=-|$)/;
+        const out = [];
+        let rest = v;
+        while (rest) {
+            const m = rest.match(kw);
+            if (!m) return '';              // not a keyword: warn
+            out.push(m[0]);
+            rest = rest.slice(m[0].length).replace(/^-/,'');
+        }
+        return out.join(' ');
+    }
 },
 
+'position-visibility':{
+    alias:'pv',
+    type:'s',
+    // compiler:'',
+    values:['always:a','anchor-valid:avl','anchor-visible:anchors-visible:av:avi','no-overflow:no'],    
+},
 'print-color-adjust':{
     alias:'pca',
     type:'s',
@@ -3090,11 +3147,11 @@ const cssProps:{
     type:'s',
     values:['normal:nl','most-width:mw','most-height:mh','most-block-size:mbs','most-inline-size:mis'],
 },
-'position-visibility':{
-    alias:'',
-    type:'s',
-    values:['always:a','anchors-visible:av','no-overflow:no'],
-},
+// 'position-visibility':{
+//     alias:'',
+//     type:'s',
+//     values:['always:a','anchors-visible:av','no-overflow:no'],
+// },
 'anchor-scope':{
     // same convention as anchor-name: anchor-scope-card  ->  --card
     alias:'',

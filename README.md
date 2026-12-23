@@ -248,7 +248,41 @@ Define a class once and reuse it by name. This keeps long class lists out of rep
 <a href="/billing" class="nav-item">Billing</a>
 ```
 
-Groups and exports take plain property-value classes only. `x-` components and `@scope-` classes go on the element itself.
+An export can also hold scopes, selectors for other elements, and `x-` components:
+
+```
+[p-0,_li-c-red]--as-menu
+[@components-c-red,@md-c-blue]--as-note
+[x-stack,@md-flex-direction-row]--as-toolbar
+```
+
+Rule 1 above applies here too: `[c-red,@md-c-blue]` stays red at every width, because `c-red` has no scope. Give the base value a scope as well, such as `@components-`.
+
+Scopes and `x-` components don't work in a group with a prefix (`--hover[…]`, `@md[…]`).
+
+### Named groups `class-name="…"`
+
+The same thing as an export, written as an attribute:
+
+```html
+<div class-card="p-24px br-12px bgc-slateTheme2" class-card[--hover]="bgc-slateTheme3"></div>
+
+<div class="card">…</div>
+```
+
+`class-card="…"` only **defines** `.card`. An element gets the styles when it has `class="card"`.
+
+### Replace a built-in component
+
+Export under the component's name to use your own version instead of the default:
+
+```html
+<div hidden class="[d-inline-flex,p-8px-16px,br-4px,bgc-black,c-white]--as-x-button"></div>
+
+<button class="x-button">Save</button>
+```
+
+In the browser script, put the export before the first element that uses the class. The CLI accepts any order.
 
 ---
 
@@ -461,7 +495,7 @@ export default config;
 
 | Old | Now | Why |
 |---|---|---|
-| `xs-dn`, `md-w-500px` | `@xs-d-none`, `@md-w-500px` | Breakpoints need `@`. Without it, the class compiles **with no media query** and applies at every width. |
+| `xs-dn`, `md-w-500px` | `@xs-d-none`, `@md-w-500px` | Breakpoints need `@`. Without it, the class compiles to nothing. |
 | `ff-Times_New_Roman--Times--serif` | `ff(Times_New_Roman,Times,serif)` | Use the function form for font lists. |
 | `o-0d5`, `w-50p` | `o-0.5`, `w-50%` | Both still work; `.` and `%` are easier to read. |
 | `c--var--name` | `c--x-name` | Both work; use `--x-` names for your own variables. |
@@ -470,18 +504,15 @@ export default config;
 
 ## Changelog
 
-### 1.5.3
+### 1.5.7
 
-- **Fixed:** in the browser script, a page with a `keyframes-…` element threw "Cannot read properties of undefined (reading 'has')" and stopped styling every element after it (regression in 1.5.2).
-- **Fixed:** decimals with a leading dot (`o-.5`, `m-.5rem`, `scale-.98`, `--x-o:.5`) compile to `0.5` instead of a negative value or an empty rule. `0.5` remains the recommended form.
-- **Fixed:** `w-var(--x-w)` and other `-var(…)` values compile, fallbacks included.
-- **Added:** `display-webkit-box` / `d-webkit-box`.
+- **Added:** `d-flow-root`, every `position-area` keyword pair, `anchor-center` for `justify-self` and `place-self`, and `position-visibility: anchor-visible` / `anchor-valid`.
+- **Added:** exports and named groups accept scopes, selectors for other elements, and `x-` components. An export named after a built-in component replaces it.
+- **Fixed:** `font-variation-settings`, `font-feature-settings`, `anchor()` and `anchor-size()` compile to valid CSS.
+- **Fixed:** a variable can be the fallback of another variable (`bgc--x-bg:--x-bg2`), and `px`, `py`, `mx`, `my` accept fallbacks.
+- **Fixed:** the browser script no longer warns about names you defined with `--as-name` or `class-name="…"`.
 
-### 1.5.2
-
-- **Fixed:** `grid-column` and `grid-row` keep a negative number after `/` (`gc-1/-1` → `1 / -1`).
-- **Fixed:** keyframes are written once instead of on every re-render, and single-stop keyframes accept `@0[…]`, `@0-[…]` and `@50%[…]`.
-- **Added:** `cursor-grab` and other cursor keywords.
+All versions: [CHANGELOG.md](CHANGELOG.md)
 
 ---
 

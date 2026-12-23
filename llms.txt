@@ -4,7 +4,7 @@
 
 Website: https://aliascss.com
 Package: `aliascss` on npm
-This file describes version 1.5.6. Every example was compiled with that release.
+This file describes version 1.5.7. Every example was compiled with that release.
 
 ## Install
 
@@ -113,7 +113,7 @@ Less common properties: use the full name (`overflow-wrap-break-word`, `scroll-m
 
 ### Dashed names (anchors, timelines)
 
-In `anchor-name`, `position-anchor`, `anchor-scope`, `animation-timeline`, `scroll-timeline`, `view-timeline` (and their `-name` forms), `timeline-scope`, `position-try` and `font-palette`, AliasCSS adds the `--` and `--x` is a name, not `var()`:
+In `anchor-name`, `position-anchor`, `anchor-scope`, `animation-timeline`, `scroll-timeline`, `view-timeline` (and their `-name` forms), and `timeline-scope`, AliasCSS adds the `--` and `--x` is a name, not `var()`. In `position-try`, `position-try-fallbacks` and `font-palette`, `--x` is a name too, but write the `--` yourself:
 
 ```
 anchor-name-menu / anchor-name--menu    anchor-name: --menu
@@ -121,7 +121,31 @@ anchor-name-menu__card                  anchor-name: --menu, --card
 position-anchor-auto                    position-anchor: auto
 scroll-timeline-hero_y                  scroll-timeline: --hero y
 position-try-fallbacks(--below,flip-block)  position-try-fallbacks: --below, flip-block
+font-palette--brand                     font-palette: --brand
 anchor-name--var--x                     anchor-name: var(--x)   (an actual variable)
+```
+
+Anchor positioning:
+
+```
+position-area-bottom-span-right         position-area: bottom span-right     (any keyword pair)
+top(anchor(--menu_bottom))              top: anchor(--menu bottom)           (`--menu` is the anchor's name)
+width(anchor-size(--menu_width))        width: anchor-size(--menu width)
+justify-self-anchor-center              justify-self: anchor-center
+position-visibility-anchor-visible      short: -avi     (`anchors-visible` also compiles to `anchor-visible`)
+position-visibility-anchor-valid        short: -avl
+```
+
+### Font features and variable fonts
+
+A single `-` separates a tag from its value.
+
+```
+fvs-wght-500-opsz-12                    font-variation-settings: "wght" 500, "opsz" 12
+fvs-slnt--10                            font-variation-settings: "slnt" -10
+fvs-wght--x-w                           font-variation-settings: "wght" var(--x-w)    (a variable goes last)
+ffs-tnum-1                              font-feature-settings: "tnum" 1
+ffs-liga--smcp                          font-feature-settings: "liga", "smcp"         (`--` between features)
 ```
 
 ### Property functions: `property(raw value)`
@@ -147,11 +171,12 @@ w(calc(100%_-_32px))                    → width: calc(100% - 32px)
 --x-border-color:--x-accent:blue  defines --x-border-color: var(--x-accent, blue)
 g--x-gap                        uses      gap: var(--x-gap)
 g--x-gap:16px                   uses      gap: var(--x-gap, 16px)     (with fallback)
+bgc--x-bg:--x-brand             uses      background-color: var(--x-bg, var(--x-brand))
 m--x-shift:--8px                uses      margin: var(--x-shift, -8px) (negative fallback: always write --8px)
 bgc--x-bg:slateTheme1           uses      background-color: var(--x-bg, <compiled color token>)
 ```
 
-Variable names must not start with a digit. The end of a variable name decides how its value is compiled: names ending in `color` or `bg` compile colors (`slateTheme1` → `light-dark(…)`), names ending in `ring` compile a focus ring. Pick neutral names (`--x-gap`, `--x-border-color`) when you want the value as written.
+Variable names must not start with a digit. The end of a variable name decides how its value is compiled: names ending in `color` or `bg` compile colors (`slateTheme1` → `light-dark(…)`). A name ending in `ring` keeps its value as written, so end it in `color` for a color token: `--x-ring-color:accentRA1000`. Pick neutral names (`--x-gap`, `--x-border-color`) when you want the value as written.
 
 **Start every custom variable with `--x-`.** Short selector aliases own the start of a class: `--a-` (:active), `--h-` (:hover), `--f-` (:focus), `--l-`, `--m-` (::marker), `--n-` (:not), `--s-` (::selection), `--sb-` (::-webkit-scrollbar), `--ui-` (:user-invalid), `--v-`, `--w-` (:where) and about 60 more. `--sb-bg:slateDark1` is read as "scrollbar + `bg:slateDark1`" and compiles nothing; `--x-sidebar-bg:slateDark1` works.
 
@@ -253,9 +278,14 @@ Apply one prefix to several declarations:
 [d-block,--hover-bgc-gray100,[aria-current=true]-fw-600]     states and attributes are allowed inside
 ```
 
-A group styles **one element in all its states**. Element nesting (`[_th[…]]`) is not supported: use statements for that.
+Selectors for other elements work inside a group, nested groups too: `[c-red,_li-c-blue]`, `[p-0,_li[c-blue,p-4px]]`.
 
-Only atomic property-value classes go inside `[…]`. `x-` names inside a group are read as the `x` property, not as components, and `@scope-` items are not allowed.
+A group **without a prefix** (and so an export or an unscoped named group) can also hold:
+
+- `@scope-` items: `[@components-c-red,@md-c-blue]`. Responsive rule 1 still applies: `[c-red,@md-c-blue]` stays red at every width, so give the base value `@components-`. `@dark-` and `@motion-reduce-` have no layer: put them after the plain class (`[c-red,@dark-c-blue]`).
+- `x-` components: `[x-stack,@md-flex-direction-row]--as-toolbar`.
+
+Neither works in a group with a prefix: `--hover[@md-c-red]` and `@md[x-stack]` compile to nothing.
 
 ## Export a component class: `--as-name`
 
@@ -265,8 +295,9 @@ Only atomic property-value classes go inside `[…]`. `x-` names inside a group 
 ```
 
 - `--as-[btn,button]` exports several names; `/` is allowed (`--as-card/header`).
-- Only atomic property-value classes can be exported: no `x-` statements and no `@scope-` items (`@motion-reduce-…`, `@md-…`) inside the brackets. Put scoped classes on the element itself, next to the exported name.
-- States, attributes and ancestor selectors do work inside: `[…,--hover-bgc-slateTheme3,[aria-current=page]-c-accentRATheme1100,[data-collapsed=true]&--hover_.(nav-tip)-o-1]--as-nav-item`.
+- Exports can hold `x-` components and `@scope-` items (see Groups).
+- **Replace a built-in:** exporting under a component's name uses your version instead of the default: `[d-inline-flex,p-8px-16px,br-4px]--as-x-button`. In the browser script, put the export before the first element that uses the class. The CLI accepts any order.
+- States, attributes and ancestor selectors work inside too: `[…,--hover-bgc-slateTheme3,[aria-current=page]-c-accentRATheme1100,[data-collapsed=true]&--hover_.(nav-tip)-o-1]--as-nav-item`.
 - Use exports for any class list repeated 3+ times (nav links, rows, chips, tooltips). The hidden element can live anywhere in the source; in React render it as `<div hidden className="[…]--as-name"></div>`.
 - Pick export names that don't start with a property alias followed by a value: `c3-card` compiles as `color: 3-card`. Prefix them by component (`nav-item`, `deck-card`).
 
@@ -278,6 +309,8 @@ Only atomic property-value classes go inside `[…]`. `x-` names inside a group 
 <i class="d-none" keyframes-spin="@0-[tf-rotate-0deg] @100-[tf-rotate-360deg]"></i>  <!-- @keyframes spin -->
 <style data-raw-css="h1{letter-spacing:-0.02em}"></style>           <!-- raw CSS passed through -->
 ```
+
+`class-card="…"` only **defines** `.card`. It doesn't style the element it is written on: every element that should get the styles needs `class="card"`.
 
 `class_card` works like `class-card`. `class:card` (colon) is only read with `useColon: true` in the config. In JSX, use an export instead of a scoped group: `[` isn't allowed in JSX attribute names.
 
@@ -384,16 +417,16 @@ Values are not validated against CSS: `bgc-notacolor` outputs `background-color:
 | `<script src=…>` in `<head>` without `defer` | `<script defer src=…>` | the runtime needs `<body>` |
 | `m-0_auto` | `margin(0_auto)` or `m-0-auto` | `_` only means space inside a property function |
 | `content-""` | `cont` | `cont` gives `content: ""` |
-| `[_th[fw-600]]` | a statement | groups can't nest elements |
 | `--sb-bg:red`, `--h-size:4px` | `--x-sidebar-bg:red`, `--x-size:4px` | short selector aliases own those prefixes |
 | `[data-state='open']&d-block` | `[data-state=open]&d-block` | no quotes in class names |
-| `[x-stack,…]--as-row` | `[d-flex,flex-direction-column,…]--as-row` | exports take atomic classes only |
-| `[c-red,@dark-c-blue]--as-x` | `[c-red]--as-x @dark[c-blue]--as-x` | media scopes go before the group, never inside it |
+| `@md[x-stack]`, `--hover[x-button]` | `[x-stack,…]--as-row` | components work only in a group without a prefix |
+| `<div class-card="p-24px">` alone | add `class="card"` to the elements | the attribute only defines `.card` |
+| `[c-red,@md-c-blue]--as-note` | `[@components-c-red,@md-c-blue]--as-note` | a plain class beats a breakpoint class inside a group too |
 | `keyframes-fadeIn="@0[o-0]"` | `keyframes-fade-in="@0[o-0]"` | HTML lower-cases attribute names: use kebab-case |
 | `@0:50-[o-0]` | `@[0,50][o-0]` | multi-stop syntax |
 | `@from-[o-0] @to-[o-1]` | `@0-[o-0] @100-[o-1]` | keyframe stops are numbers |
 | `c-red-i`, `c-red!` | `c-red--imp` | `-i` is a value code (`d-i` is `display: inline`) |
-| `bgbm-multiply`, `wm-vertical-rl` | `background-blend-mode-multiply`, `writing-mode-vertical-rl` | rarely used properties have no alias in 1.5.4; the full name always works |
+| `bgbm-multiply`, `wm-vertical-rl` | `background-blend-mode-multiply`, `writing-mode-vertical-rl` | rarely used properties have no alias since 1.5.4; the full name always works |
 | `anchor-name--x` meant as a variable | `anchor-name--var--x` | in anchor/timeline properties `--x` is a name |
 | `d-none @lg-d-block` | `@components[d-none] @lg-d-block` | a plain class beats every breakpoint; the components layer doesn't |
 | `tf-rotate(180deg)` on an element a library positions | `rotate-180deg` | an inline `transform` beats any class; `rotate`/`translate`/`scale` combine with it |

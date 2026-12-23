@@ -86,11 +86,12 @@ const PSEUDO_ELEMENT_THEN_CLASS =
 
 export const compiler:{
     make:(a:string,b?:string,c?:boolean)=>string,
-    group:(a:string,b:string)=>string
+    group:(a:string,b:string,c?:boolean)=>string
     [key:string]:any
 }={
     // cache will cache propertyAndValue
     cache:{propertyAndValue:{...customStaticClassNames}},
+    groupNames: new Set<string>(),   // names defined by class-* groups and --as- exports
     // custom:{...{colors:{...customColors,...customColors2,...customColorsRadix}}},
     custom:{...{colors:{...customColors,...customColorsRadixUi,...customColorsRa}}},
     mediaSelector:{...media.target},
@@ -122,10 +123,16 @@ export const compiler:{
     },
     // className as another-name, bool->only return property and value
     make(className:string,as?:string, bool?:boolean){
+        if (!as && this.groupNames.has(className)) return '';   // "card" is a group name, already emitted
+    // … rest unchanged
         // --Group Statement  
         if(this.cssProps.hasOwnProperty(className)){
             if(this.cssProps[className].hasOwnProperty('type') && (this.cssProps[className].type==='statement') ){
-                return this.group(this.cssProps[className].statement,className);
+                // before
+                // return this.group(this.cssProps[className].statement, className);
+                // after
+                // return this.group(this.cssProps[className].statement, as ? as : className);
+                return this.group(this.cssProps[className].statement, as ? as : className, false);
             }
             if(this.cssProps[className].hasOwnProperty('type') && (this.cssProps[className].type==='raw') ){
                 return this.cssProps[className].statement;
@@ -160,7 +167,8 @@ export const compiler:{
         const grp = matchTrailingGroup(className);
         if (grp) {
             const asString = splitTopLevel(grp.body).map(e => joinGroupItem(grp.prefix, e)).join(' ');
-            return this.group(asString, as ? as : className);
+            // return this.group(asString, as ? as : className);
+            return this.group(asString, as ? as : className, false);
         }
         // EONEW
         let beforeClassNameSelector='';
@@ -329,7 +337,9 @@ export const compiler:{
             
             const asString=splitByCommaOutsideParens(matchGroupCSS[1])
             // .split(',')
-            .map(e=>(className.replace(matchGroupCSS[0],'')+"-").replace(/--$/,'-')+e.replace(/^--/,'-'))
+            .map(e=>(className.replace(matchGroupCSS[0],'')+(e.match(/[@_]/)?'':"-"))
+            .replace(/--$/,'-')+
+            e.replace(/^--/,'-'))
             .join(' ');
             return this.group(asString,as?as:className);
         }
@@ -469,7 +479,9 @@ export const compiler:{
 
     // },
 
-    group(str:string, as:string){
+    group(str:string, as:string,register=true){
+        if (register && as) this.groupNames.add(as);
+    
         let statement='';
         const failed: string[] = [];
         this.groupDepth = (this.groupDepth || 0) + 1;

@@ -461,11 +461,13 @@ const cssCustomCompilers:{
 'ring':{
     type:'group',
     compiler:(value,custom)=>{
-        if(/^--[a-zA-Z]/.test(value)){
+        const c = color(value, custom);
+        return c ? `box-shadow:0 0 0 var(--ring-width,2px) ${c}` : '';  
+        // if(/^--[a-zA-Z]/.test(value)){
 
-          return `box-shadow:0 0 0 var(--ring-width,2px) ${cssVarWithDefault(value,color,custom)}`;  
-        }
-        return `box-shadow:0 0 0 var(--ring-width,2px) ${color(value,custom)}`;
+        //   return `box-shadow:0 0 0 var(--ring-width,2px) ${cssVarWithDefault(value,color,custom)}`;  
+        // }
+        // return `box-shadow:0 0 0 var(--ring-width,2px) ${color(value,custom)}`;
         
     }
 },
@@ -507,7 +509,8 @@ const cssCustomCompilers:{
     type:'group',
     compiler:(y)=>{
         if(/^--[a-zA-Z]/.test(y)){
-            return `padding-left:var(${y});padding-right:var(${y})`;
+            // return `padding-left:var(${y});padding-right:var(${y})`;
+            return `padding-left:${cssVarWithDefault(y,length)};padding-right:${cssVarWithDefault(y,length)}`;
         }
         const value=y.split('-');
         if(value.length===3){
@@ -539,7 +542,7 @@ const cssCustomCompilers:{
     type:'group',
     compiler:(y)=>{
         if(/^--[a-zA-Z]/.test(y)){
-            return `padding-top:var(${y});padding-bottom:var(${y})`;
+            return `padding-top:${cssVarWithDefault(y,length)};padding-bottom:${cssVarWithDefault(y,length)}`;
         }
         const value=y.split('-');
         if(value.length===3){
@@ -570,7 +573,7 @@ const cssCustomCompilers:{
     type:'group',
     compiler:(y)=>{
         if(/^--[a-zA-Z]/.test(y)){
-            return `padding-top:var(${y});padding-bottom:var(${y})`;
+            return `padding-top:${cssVarWithDefault(y,length)};padding-bottom:${cssVarWithDefault(y,length)}`; 
         }
         const value=y.split('-');
         if(value.length===3){
@@ -602,7 +605,7 @@ const cssCustomCompilers:{
     type:'group',
     compiler:(y)=>{
         if(/^--[a-zA-Z]/.test(y)){
-            return `margin-left:var(${y});margin-right:var(${y})`;
+            return `margin-left:${cssVarWithDefault(y,length)};margin-right:${cssVarWithDefault(y,length)}`;
         }
         const value=y.replace(/--/g,'-M').split('-');
         if(value.length===3){
@@ -643,7 +646,7 @@ const cssCustomCompilers:{
     type:'group',
     compiler:(y)=>{
         if(/^--[a-zA-Z]/.test(y)){
-            return `margin-left:var(${y});margin-right:var(${y})`;
+            return `margin-left:${cssVarWithDefault(y,length)};margin-right:${cssVarWithDefault(y,length)}`;                
         }
         const value=y.replace(/--/g,'-M').split('-');
         if(value.length===3){
@@ -685,7 +688,7 @@ const cssCustomCompilers:{
     type:'group',
     compiler:(y)=>{
         if(/^--[a-zA-Z]/.test(y)){
-            return `margin-top:var(${y});margin-bottom:var(${y})`;
+            return `margin-top:${cssVarWithDefault(y,length)};margin-bottom:${cssVarWithDefault(y,length)}`;
         }
         const value=y.replace(/--/g,'-M').split('-');
         if(value.length===3){
@@ -726,7 +729,7 @@ const cssCustomCompilers:{
     type:'group',
     compiler:(y)=>{
         if(/^--[a-zA-Z]/.test(y)){
-            return `margin-top:var(${y});margin-bottom:var(${y})`;
+            return `margin-top:${cssVarWithDefault(y,length)};margin-bottom:${cssVarWithDefault(y,length)}`;
         }
         const value=y.replace(/--/g,'-M').split('-');
         if(value.length===3){
@@ -812,12 +815,13 @@ const cssCustomCompilers:{
     type:'group',
     compiler:(value)=>{
         if(/^--[a-zA-Z]/.test(value)){
-            if(value.includes(':')){
-            const val=value.slice(value.indexOf(':'));// .replace(':','');
-                const cssVar=value.replace(val,''); // .replace(':','');
-                return `width:calc(var(${cssVar},${val.replace(':','')}) + var(--x-width-grow,0px) - var(--x-width-shrink,0px))`
-            }
-            return `width:calc(var(${value}) + var(--x-width-grow,0px) - var(--x-width-shrink,0px))`
+            return `width:calc(${cssVarWithDefault(value,length)} + var(--x-width-grow,0px) - var(--x-width-shrink,0px))`;
+            // if(value.includes(':')){
+            // const val=value.slice(value.indexOf(':'));// .replace(':','');
+            //     const cssVar=value.replace(val,''); // .replace(':','');
+            //     return `width:calc(var(${cssVar},${val.replace(':','')}) + var(--x-width-grow,0px) - var(--x-width-shrink,0px))`
+            // }
+            // return `width:calc(var(${value}) + var(--x-width-grow,0px) - var(--x-width-shrink,0px))`
             
         }
         return `width:calc(${value.replace(/^-([-]?[\d])/g,'$1')} + var(--x-width-grow,0px) - var(--x-width-shrink,0px))`
@@ -827,11 +831,12 @@ const cssCustomCompilers:{
     type:'group',
     compiler:(value)=>{
         if(/^--[a-zA-Z]/.test(value)){
-            if(value.includes(':')){
-            const val=value.slice(value.indexOf(':')); // .replace(':','');
-                const cssVar=value.replace(val,''); // .replace(':','');
-                return `height:calc(var(${cssVar},${val.replace(':','')}) + var(--x-height-grow,0px) - var(--x-height-shrink,0px))`
-            }
+            return `height:calc(${cssVarWithDefault(value,length)} + var(--x-height-grow,0px) - var(--x-height-shrink,0px))`;
+            // if(value.includes(':')){
+            // const val=value.slice(value.indexOf(':')); // .replace(':','');
+            //     const cssVar=value.replace(val,''); // .replace(':','');
+            //     return `height:calc(var(${cssVar},${val.replace(':','')}) + var(--x-height-grow,0px) - var(--x-height-shrink,0px))`
+            // }
             return `height:calc(var(${value}) + var(--x-height-grow,0px) - var(--x-height-shrink,0px))`
             
         }
